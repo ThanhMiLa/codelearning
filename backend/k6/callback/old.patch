@@ -1,0 +1,90 @@
+--- a/src/main/java/com/thanhmila/codelearning/service/oj/OjSubmissionService.java
++++ b/src/main/java/com/thanhmila/codelearning/service/oj/OjSubmissionService.java
+@@ -189,6 +189,7 @@
+     }
+ 
+ 
++    @Transactional
+     public void processJudge0Callback(Judge0CallbackPayload judge0CallbackPayload) {
+ 
+         // Lấy thông tin SubmissionDetail (bao gồm luôn Submission cha và Problem nhờ JOIN FETCH)
+@@ -196,8 +197,9 @@
+                 .findByTokenWithSubmissionAndProblem(judge0CallbackPayload.getToken())
+                 .orElseThrow(() -> new AppException(ErrorCode.JUDGE0_SUBMISSION_FAILED));
+ 
+-        // Không cần truy vấn tìm Submission nữa vì đã JOIN FETCH ở trên
+-        OnlineJudgeSubmissionEntity submissionEntity = submissionDetail.getSubmission();
++        OnlineJudgeSubmissionEntity submissionEntity = onlineJudgeSubmissionRepository
++                .findByIdWithLock(submissionDetail.getSubmission().getId())
++                .orElseThrow(() -> new AppException(ErrorCode.SUBMISSION_NOT_FOUND));
+ 
+         // Chuyển đổi trạng thái từ Judge0 sang hệ thống của mình
+         OjVerdict testcaseVerdict = mapJudge0StatusToOjVerdict(judge0CallbackPayload.getStatus().getId());
+@@ -219,10 +221,6 @@
+         Integer totalTestcases = submissionEntity.getProblem().getTotalTestCase();
+         boolean isContestMode = submissionEntity.getContest() != null;
+ 
+-        // ==========================================
+-        // 3. LOGIC REDIS ATOMIC COUNTER & SHORT-CIRCUIT
+-        // ==========================================
+-        String redisKey = "oj_progress:" + submissionId;
+         String failedKey = "oj_failed:" + submissionId; // Cờ đánh dấu đã có testcase sai
+         
+         boolean isEarlyFinish = false;
+@@ -236,16 +234,10 @@
+             }
+         }
+ 
+-        Long processedCount = stringRedisTemplate.opsForValue().increment(redisKey);
+-
+-        // Đặt TTL 1 tiếng cho lần đếm đầu tiên đề phòng Judge0 chết giữa chừng
+-        if(processedCount != null && processedCount == 1L) {
+-            stringRedisTemplate.expire(redisKey, Duration.ofHours(1));
+-        }
+-
+-        // Chấm xong bình thường: Đủ testcase VÀ chưa từng bị chốt sổ sớm (short-circuit)
+-        boolean isNormalFinish = processedCount.equals(totalTestcases.longValue()) 
+-                                && Boolean.FALSE.equals(stringRedisTemplate.hasKey(failedKey));
++        SubmissionCountDto counts = onlineJudgeSubmissionDetailRepository.countTestcasesStatus(submissionId);
++        Long processedCount = counts.processedTestcases();
++        boolean isNormalFinish = processedCount.equals(counts.totalTestcases())
++                && (!isContestMode || Boolean.FALSE.equals(stringRedisTemplate.hasKey(failedKey)));
+ 
+         // Khởi tạo overallVerdict (mặc định là PENDING)
+         OjVerdict overallVerdict = OjVerdict.PENDING;
+@@ -290,8 +282,7 @@
+         }
+         
+         // HIỆU SUẤT: Luôn dọn dẹp key Redis giải phóng RAM khi tất cả webhook đã về đủ
+-        if (processedCount != null && processedCount.equals(totalTestcases.longValue())) {
+-            stringRedisTemplate.delete(redisKey);
++        if (isContestMode && processedCount.equals(counts.totalTestcases())) {
+             stringRedisTemplate.delete(failedKey);
+         }
+ 
+--- a/src/main/java/com/thanhmila/codelearning/repository/oj/OnlineJudgeSubmissionRepository.java
++++ b/src/main/java/com/thanhmila/codelearning/repository/oj/OnlineJudgeSubmissionRepository.java
+@@ -1,6 +1,8 @@
+ package com.thanhmila.codelearning.repository.oj;
+ 
+ import com.thanhmila.codelearning.entity.oj.OnlineJudgeSubmissionEntity;
++import jakarta.persistence.LockModeType;
++import org.springframework.data.jpa.repository.Lock;
+ import org.springframework.data.repository.query.Param;
+ import org.springframework.data.jpa.repository.JpaRepository;
+ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+@@ -25,6 +27,14 @@
+     @Query("SELECT s FROM OnlineJudgeSubmissionEntity s WHERE s.id = :id")
+     Optional<OnlineJudgeSubmissionEntity> findById(@Param("id") Long id);
+ 
++    @Lock(LockModeType.PESSIMISTIC_WRITE)
++    @Query("""
++            SELECT s
++            FROM OnlineJudgeSubmissionEntity s
++            WHERE s.id = :id
++            """)
++    Optional<OnlineJudgeSubmissionEntity> findByIdWithLock(@Param("id") Long id);
++
+     @Query("SELECT DISTINCT s.problem.id FROM OnlineJudgeSubmissionEntity s WHERE s.user.id = :userId AND s.problem.id IN :problemIds AND s.verdict = :verdict")
+     Set<Long> findProblemIdsByUserIdAndProblemIdsAndVerdict(@Param("userId") Long userId, @Param("problemIds") List<Long> problemIds, @Param("verdict") OjVerdict verdict);
+ }

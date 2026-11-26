@@ -29,7 +29,9 @@ backend/out/
 backend/build/
 backend/!**/src/main/**/build/
 backend/!**/src/test/**/build/
-backend/k6
+backend/k6/*
+!backend/k6/callback/
+backend/k6/callback/results/
 
 # Frontend (Vite / React / Node) ignores
 frontend/node_modules/
