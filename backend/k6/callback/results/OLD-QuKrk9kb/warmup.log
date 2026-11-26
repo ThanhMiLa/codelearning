@@ -1,0 +1,37 @@
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    http_req_failed
+    ✓ 'rate==0' rate=0.00%
+
+    http_reqs
+    ✓ 'count==20' count=20
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 20      47.271713/s
+    checks_succeeded...: 100.00% 20 out of 20
+    checks_failed......: 0.00%   0 out of 20
+
+
+    HTTP
+    http_req_duration..............: avg=350.07ms min=312.02ms med=348.39ms max=411.09ms p(90)=383.2ms  p(95)=388.48ms
+      { expected_response:true }...: avg=350.07ms min=312.02ms med=348.39ms max=411.09ms p(90)=383.2ms  p(95)=388.48ms
+    http_req_failed................: 0.00%  0 out of 20
+    http_reqs......................: 20     47.271713/s
+
+    EXECUTION
+    iteration_duration.............: avg=422.63ms min=422.63ms med=422.63ms max=422.63ms p(90)=422.63ms p(95)=422.63ms
+    iterations.....................: 1      2.363586/s
+
+    NETWORK
+    data_received..................: 10 kB  24 kB/s
+    data_sent......................: 6.6 kB 16 kB/s
+
+
+
