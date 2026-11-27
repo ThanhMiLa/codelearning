@@ -34,8 +34,6 @@
 
 CodeLearning helps users learn to code through video lessons and hands-on exercises, practice data structures and algorithms in languages such as C++, Java, Python, and JavaScript with an Online Judge that automatically runs submitted code against test cases and provides feedback on correctness, execution time, and memory usage, and take part in programming contests that follow ICPC rules, with time limits, penalty scoring, and live rankings.
 
-The local callback benchmark measured a **41.69% median per-pair reduction in p95 latency** across 10 pairs. [Benchmark report](performance-testing/BENCHMARK.md)
-
 ## Key Features
 
 | Feature | Description |
