@@ -1,0 +1,15 @@
+{
+  "name": "codelearning-performance-testing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test e2e/protocol.test.mjs e2e/report.test.mjs callback/report.test.mjs",
+    "evidence:verify": "node tools/evidence.mjs",
+    "benchmark:callback": "node callback/run.mjs --pairs 10 --screenshots --unthrottled"
+  },
+  "devDependencies": {
+    "@types/k6": "2.0.0",
+    "typescript": "~6.0.2"
+  }
+}
