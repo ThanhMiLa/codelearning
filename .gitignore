@@ -6,9 +6,14 @@
 .idea/
 .vscode/
 *.log
+*.class
 .DS_Store
 judge0.conf
 !.example
+
+# Local conversation exports
+/session.md
+/session-*.md
 
 # Backend (Spring Boot / Maven) ignores
 backend/target/

@@ -1,4 +1,3 @@
 /backend/mvnw text eol=lf
-/performance-testing/callback/run.sh text eol=lf
 /performance-testing/evidence/** -text
 *.cmd text eol=crlf
