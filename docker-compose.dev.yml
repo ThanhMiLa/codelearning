@@ -12,7 +12,7 @@ services:
   # --- MODULE 1: HẠ TẦNG CỐT LÕI CỦA ỨNG DỤNG CHÍNH (CODELEARNING WEB APP - DEV) ---
   db:
     image: postgres:15-alpine
-    container_name: codelearning-db-dev
+    container_name: codelearing-database
     restart: always
     ports:
       - "5432:5432"
@@ -29,7 +29,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: codelearning-redis-dev
+    container_name: codelearning-redis
     restart: always
     ports:
       - "6379:6379"
@@ -45,7 +45,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile.rabbitmq
-    container_name: codelearning-rabbitmq-dev
+    container_name: codelearning-rabbitmq
     restart: always
     ports:
       - "5672:5672"
@@ -62,7 +62,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: codelearning-app-dev
+    container_name: codelearning-backend
     restart: always
     ports:
       - "8080:8080"
@@ -83,7 +83,7 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: codelearning-frontend-dev
+    container_name: codelearing-frontend
     restart: always
     ports:
       - "3000:80"
@@ -97,7 +97,7 @@ services:
       - judge0
     image: judge0/judge0:1.13.1
     platform: linux/amd64
-    container_name: judge0-codelearning-server-dev
+    container_name: judge0-server
     env_file: judge0.conf
     volumes:
       - ./judge0.conf:/judge0.conf:ro
@@ -117,7 +117,7 @@ services:
       - judge0
     image: judge0/judge0:1.13.1
     platform: linux/amd64
-    container_name: judge0-codelearning-workers-dev
+    container_name: judge0-worker
     command: [ "./scripts/workers" ]
     env_file: judge0.conf
     volumes:
@@ -135,7 +135,7 @@ services:
     profiles:
       - judge0
     image: postgres:16.2
-    container_name: judge0-codelearning-db-dev
+    container_name: judge0-database
     env_file: judge0.conf
     volumes:
       - judge0_postgres_data_dev:/var/lib/postgresql/data/
@@ -151,7 +151,7 @@ services:
     profiles:
       - judge0
     image: redis:7.2.4
-    container_name: judge0-codelearning-redis-dev
+    container_name: judge0-redis
     command: [ "bash", "-c", 'docker-entrypoint.sh --appendonly no --requirepass "$$REDIS_PASSWORD"' ]
     env_file: judge0.conf
     healthcheck:

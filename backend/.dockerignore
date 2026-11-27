@@ -1,0 +1,5 @@
+.env*
+target/
+k6/
+.git/
+*.log

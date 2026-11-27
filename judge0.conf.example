@@ -187,7 +187,7 @@ AUTHZ_TOKEN=
 # Redis Configuration
 ################################################################################
 # Đổi tên host trỏ vào cụm container mới tách biệt của dự án này
-REDIS_HOST=judge0-codelearning-redis
+REDIS_HOST=judge0-redis
 
 # Specify Redis port.
 # Default: 6379
@@ -201,7 +201,7 @@ REDIS_PASSWORD=YOUR_REDIS_PASSWORD
 # PostgreSQL Configuration
 ################################################################################
 # Đổi tên host trỏ vào cụm container mới tách biệt của dự án này
-POSTGRES_HOST=judge0-codelearning-db
+POSTGRES_HOST=judge0-db
 
 # Specify Postgres port.
 # Default: 5432
