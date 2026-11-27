@@ -186,7 +186,7 @@ Actual console-window screenshots captured immediately after each measured k6 co
 Docker/Compose, Git and Node.js 22.18+. Windows is required for console screenshots. From the repository root:
 
 ```powershell
-node perfomance-testing/callback/run.mjs --pairs 10 --screenshots --unthrottled
+node performance-testing/callback/run.mjs --pairs 10 --screenshots --unthrottled
 ```
 
-Verify the archived results: `node perfomance-testing/tools/evidence.mjs`.
+Verify the archived results: `node performance-testing/tools/evidence.mjs`.

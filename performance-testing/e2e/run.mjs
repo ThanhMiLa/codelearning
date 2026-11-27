@@ -104,7 +104,7 @@ async function main() {
     workers: { type: 'string' }, language: { type: 'string' }, 'timeout-seconds': { type: 'string' },
   } });
   if (values.help) {
-    console.log('node perfomance-testing/e2e/run.mjs [OLD|NEW|BOTH] [--smoke] [--reverse] [--submissions 50] [--warmup 3] [--testcases 20] [--workers 20] [--language cpp|python] [--timeout-seconds 60] [--keep]');
+    console.log('node performance-testing/e2e/run.mjs [OLD|NEW|BOTH] [--smoke] [--reverse] [--submissions 50] [--warmup 3] [--testcases 20] [--workers 20] [--language cpp|python] [--timeout-seconds 60] [--keep]');
     return;
   }
   const variantChoice = positionals[0] ?? 'BOTH';

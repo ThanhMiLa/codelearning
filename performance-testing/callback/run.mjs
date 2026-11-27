@@ -285,7 +285,7 @@ async function publish(root, manifest, summary) {
 
 async function main() {
   const { values } = parseArgs({ options: { pairs: { type: 'string' }, smoke: { type: 'boolean' }, screenshots: { type: 'boolean' }, unthrottled: { type: 'boolean' }, resume: { type: 'string' }, help: { type: 'boolean' } } });
-  if (values.help) { console.log('node perfomance-testing/callback/run.mjs [--pairs 10] [--screenshots] [--unthrottled] [--smoke] [--resume RUN_ID]'); return; }
+  if (values.help) { console.log('node performance-testing/callback/run.mjs [--pairs 10] [--screenshots] [--unthrottled] [--smoke] [--resume RUN_ID]'); return; }
   const pairs = values.smoke ? 1 : Number(values.pairs ?? 10);
   assert.ok(Number.isSafeInteger(pairs) && pairs >= 1 && pairs <= 20);
   const screenshots = values.screenshots ?? process.platform === 'win32';

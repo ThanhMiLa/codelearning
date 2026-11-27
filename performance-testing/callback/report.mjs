@@ -126,10 +126,10 @@ export function renderReadme(summary, evidenceDirectory, conditions = {}) {
     'Docker/Compose, Git and Node.js 22.18+. Windows is required for console screenshots. From the repository root:',
     '',
     '```powershell',
-    `node perfomance-testing/callback/run.mjs --pairs ${summary.pairCount} --screenshots${unthrottledOption}`,
+    `node performance-testing/callback/run.mjs --pairs ${summary.pairCount} --screenshots${unthrottledOption}`,
     '```',
     '',
-    'Verify the archived results: `node perfomance-testing/tools/evidence.mjs`.',
+    'Verify the archived results: `node performance-testing/tools/evidence.mjs`.',
     '',
   ].join('\n');
 }
