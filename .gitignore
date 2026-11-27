@@ -29,9 +29,12 @@ backend/out/
 backend/build/
 backend/!**/src/main/**/build/
 backend/!**/src/test/**/build/
-backend/k6/*
-!backend/k6/callback/
-backend/k6/callback/results/
+
+# Performance benchmarks: keep curated evidence, ignore local runs and dependencies
+/perfomance-testing/node_modules/
+/perfomance-testing/callback/results/
+/perfomance-testing/e2e/results/
+/perfomance-testing/.cache/
 
 # Frontend (Vite / React / Node) ignores
 frontend/node_modules/
@@ -40,6 +43,7 @@ frontend/build/
 frontend/.env
 frontend/.env.local
 frontend/.env.*.local
+frontend/.evn.local.txt
 frontend/*.local
 frontend/npm-debug.log*
 frontend/yarn-debug.log*

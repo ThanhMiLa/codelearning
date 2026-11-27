@@ -6,7 +6,8 @@ case "$variant" in
   *) echo 'Usage: run.sh OLD | NEW' >&2; exit 2 ;;
 esac
 here=$(cd "$(dirname "$0")" && pwd)
-backend=$(cd "$here/../.." && pwd)
+repository=$(cd "$here/../.." && pwd)
+backend="$repository/backend"
 mkdir -p "$here/results"
 result=$(mktemp -d "$here/results/$variant-XXXXXXXX")
 work=$(mktemp -d)
@@ -33,7 +34,7 @@ for ((i=0; i<60; i++)); do
   if docker exec "$pg_id" pg_isready -h 127.0.0.1 -U postgres -d callback_bench >/dev/null; then break; fi
   sleep 1
 done
-db -q < "$backend/../database/schema-only.sql" > "$result/schema.log"
+db -q < "$repository/database/schema-only.sql" > "$result/schema.log"
 db -q < "$here/fixture-schema.sql"
 db -q < "$here/seed.sql"
 

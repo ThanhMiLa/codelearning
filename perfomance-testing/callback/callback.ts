@@ -1,10 +1,15 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
+import exec from 'k6/execution';
 import type { Options } from 'k6/options';
 
 const warmup = __ENV.PHASE === 'warmup';
-const submissions = warmup ? 1 : 50;
+const submissions = warmup ? 1 : Number(__ENV.MEASURED_SUBMISSIONS || 50);
 const testcases = 20;
+const pauseSeconds = Number(__ENV.PAUSE_SECONDS ?? 13);
+const config = __ENV.BENCH_CONFIG_FILE
+  ? JSON.parse(open(__ENV.BENCH_CONFIG_FILE)) as { baseUrl: string; webhookSecret: string }
+  : { baseUrl: `http://127.0.0.1:${__ENV.API_PORT}/codelearning`, webhookSecret: __ENV.WEBHOOK_SECRET };
 
 export const options: Options = {
   scenarios: {
@@ -27,7 +32,7 @@ export const options: Options = {
 
 export default function (): void {
   const group = warmup ? 0 : __ITER + 1;
-  const url = `http://127.0.0.1:${__ENV.API_PORT}/codelearning/online-judge/submissions?secret=${__ENV.WEBHOOK_SECRET}`;
+  const url = `${config.baseUrl}/online-judge/submissions?secret=${config.webhookSecret}`;
   const requests = Array.from({ length: testcases }, (_, index) => ({
     method: 'PUT',
     url,
@@ -45,14 +50,18 @@ export default function (): void {
     },
   }));
 
+  let passed = 0;
   for (const response of http.batch(requests)) {
-    check(response, {
+    const success = check(response, {
       'backend processed the callback': (r) => r.status === 200 && r.json('code') === 1000 && r.json('status') === 204,
     });
+    if (success) passed++;
   }
+  console.log(`CALLBACK_BATCH ${JSON.stringify({ phase: warmup ? 'warmup' : 'measure', submission: __ITER + 1, expected: submissions, passed, callbacks: testcases })}`);
+  if (passed !== testcases) exec.test.abort('Callback batch failed validation; this run is invalid');
 
-  // Twenty tokens refill in 12 seconds. Allow a margin between callback bursts.
-  if (!warmup && __ITER < submissions - 1) {
-    sleep(13);
+  // Paced mode allows the production IP bucket to refill between bursts.
+  if (!warmup && __ITER < submissions - 1 && pauseSeconds > 0) {
+    sleep(pauseSeconds);
   }
 }
