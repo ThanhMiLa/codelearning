@@ -60,3 +60,6 @@ frontend/scratch/
 
 # Local production deployment configuration
 /docker-compose.prod.yml
+
+# Local database initialization script
+/database/init.sql
