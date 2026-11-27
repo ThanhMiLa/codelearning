@@ -5,6 +5,7 @@ import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compare, metric, validateDisjoint, validatePhase } from '../e2e/report.mjs';
 import { summarizePairs, validateRun } from '../callback/report.mjs';
+import { callbackSummaryPath, renderChart } from './chart.mjs';
 
 export const suiteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const evidenceRoot = join(suiteRoot, 'evidence');
@@ -49,10 +50,12 @@ export async function loadEvidence() {
     for (const entry of await readdir(folder, { withFileTypes: true })) {
       const relative = `${prefix}${entry.name}`;
       if (entry.isDirectory()) await checkInventory(join(folder, entry.name), `${relative}/`);
-      else if (relative !== 'manifest.json') assert.ok(inventory.has(relative), `Unlisted evidence file: ${relative}`);
+      else if (relative !== 'manifest.json' && relative !== 'chart-callback-p95.svg') assert.ok(inventory.has(relative), `Unlisted evidence file: ${relative}`);
     }
   }
   await checkInventory(evidenceRoot);
+  const chart = await readFile(join(evidenceRoot, 'chart-callback-p95.svg'), 'utf8');
+  assert.equal(chart, renderChart(await json(callbackSummaryPath)), 'Chart must match its archived source data');
 
   const callback = [];
   for (const pair of manifest.callback.pairs) {
@@ -187,6 +190,7 @@ export async function loadEvidence() {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const evidence = await loadEvidence();
   console.log(`PASS: SHA-256 and byte counts match all ${evidence.verifiedFiles} archived files.`);
+  console.log('PASS: derived callback chart matches the archived summary.');
   for (const pair of evidence.callback) {
     console.log(`PASS: callback ${pair.id}: 1000/1000 checks and 50|1|51 SQL verification per variant; p95 reduction ${pair.reductionPercent.toFixed(2)}%.`);
   }

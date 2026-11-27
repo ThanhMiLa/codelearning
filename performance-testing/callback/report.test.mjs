@@ -40,8 +40,10 @@ test('rejects incomplete HTTP checks or incorrect SQL finalization counts', () =
   assert.throws(() => validateRun({ metrics: { ...metrics, http_reqs: { count: 999 } } }, '50|1|51'));
 });
 
-test('readme uses implementation names and includes screenshot links for every pair', () => {
+test('report keeps results and methodology visible and includes screenshots for every pair', () => {
   const text = renderReadme(summarizePairs(pairs), 'evidence/campaign');
+  assert.ok(text.indexOf('## Results by comparison pair') < text.indexOf('<details>'));
+  assert.ok(text.indexOf('## Methodology') > text.lastIndexOf('</details>'));
   assert.equal([...text.matchAll(/<summary>Pair \d+ — k6 console screenshots<\/summary>/g)].length, 10);
   assert.equal([...text.matchAll(/!\[/g)].length, 20);
   assert.ok(!/\bOLD\b|\bNEW\b|end-to-end|E2E/.test(text));

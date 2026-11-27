@@ -270,6 +270,8 @@ async function publish(root, manifest, summary) {
   if (manifest.settings.unthrottled) for (const variant of ['postgres', 'redis']) for (const name of ['quota-default-tests.xml', 'quota-benchmark-tests.xml']) await retain(`build/${variant}/runtime/${name}`, `quota-tests/${variant}/${name}`);
   for (const name of await readdir(join(root, 'reproduction'))) await retain(`reproduction/${name}`, `reproduction/${name}`);
   await retain('summary.json', 'summary.json');
+  await writeFile(join(root, 'BENCHMARK.md'), renderReadme(summary, '.', manifest.conditions));
+  await retain('BENCHMARK.md', 'BENCHMARK.md');
   const archiveManifest = { ...manifest, finishedAt: new Date().toISOString(), files };
   await save(join(destination, 'manifest.json'), archiveManifest);
   const globalFile = join(suite, 'evidence/manifest.json');
@@ -279,8 +281,7 @@ async function publish(root, manifest, summary) {
   global.callbackCampaigns ??= [];
   global.callbackCampaigns.push({ directory: archivePrefix, pairs: manifest.settings.pairs, screenshots: manifest.settings.screenshots });
   await save(globalFile, global);
-  await writeFile(join(suite, 'README.md'), renderReadme(summary, relative, manifest.conditions));
-  console.log(`Published verified campaign and README: ${destination}`);
+  console.log(`Published verified campaign and benchmark report: ${destination}`);
 }
 
 async function main() {

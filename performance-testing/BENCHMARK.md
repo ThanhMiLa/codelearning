@@ -1,192 +1,162 @@
-# Judge0 Callback Performance
+# CodeLearning Callback Benchmarks
 
-Replaced per-callback PostgreSQL row locks and COUNT/SUM progress checks with **Redis atomic counters**.
+**Redis atomic counters cut judge-callback p95 latency from ~151 ms to ~87 ms (median of 10 runs), a 41.69% median per-pair reduction vs PostgreSQL row locks.**
 
-| Median paired p95 reduction | Pairs favoring Redis | Measured callback checks passed |
-|:---:|:---:|:---:|
-| **41.69%** | **10 / 10** | **20,000 / 20,000** |
+![Callback p95 latency for all ten PostgreSQL and Redis comparison pairs, with dashed implementation median lines](evidence/chart-callback-p95.svg)
 
-Median of the **10 per-pair percentage reductions**; interquartile range **40.16–45.27%**.
+PostgreSQL callbacks for one submission queue on a single parent-row lock and re-run COUNT/SUM queries. Redis performs INCR per callback and aggregates the verdict once the counter completes.
 
-**Workload:** 1,000 measured callbacks per implementation per pair, **20 concurrent callbacks**. Local continuous-batch workload; IP quota increased only in the test containers.
+| Key numbers | Result |
+|---|---|
+| **Callback p95 (median of 10 pairs)** | **PostgreSQL ~151 ms → Redis ~87 ms (−41.69% median per-pair reduction)** |
+| Consistency | Redis lower in 10/10 pairs |
+| Correctness | 20,000/20,000 checks passed, 0 HTTP failures |
 
-**Validation:** zero HTTP failures; Accepted verdicts, testcase outputs and finalization counters verified in PostgreSQL.
+Each k6 check validates the HTTP status and application success fields of one callback response, and PostgreSQL verification after each run confirms testcase outputs, final Accepted verdicts and the problem's Accepted counter.
 
-[Raw evidence and checksums](evidence/callback-campaigns/20261127t044255158z-195690/manifest.json) · [Statistics](evidence/callback-campaigns/20261127t044255158z-195690/summary.json)
+Local Docker, 10 paired runs × 1,000 callbacks per implementation. Method, raw data and screenshots below.
 
 <details>
-<summary><strong>Full results</strong> — all 10 comparison pairs</summary>
+<summary>Per-pair results</summary>
 
-| Pair | PostgreSQL p95 (ms) | Redis p95 (ms) | Reduction |
-|---|---:|---:|---:|
-| 1 | 163.45 | 83.28 | 49.05% |
-| 2 | 152.52 | 82.64 | 45.81% |
-| 3 | 147.39 | 86.12 | 41.57% |
-| 4 | 149.43 | 84.23 | 43.63% |
-| 5 | 154.46 | 89.89 | 41.80% |
-| 6 | 142.07 | 104.03 | 26.77% |
-| 7 | 141.57 | 88.70 | 37.34% |
-| 8 | 150.85 | 90.05 | 40.30% |
-| 9 | 151.83 | 90.94 | 40.11% |
-| 10 | 190.24 | 83.82 | 55.94% |
+All latencies below are per-run p95 values in milliseconds. p95 describes the response time at or below which approximately 95% of samples completed.
+
+| Pair | Execution order | PostgreSQL p95 (ms) | Redis p95 (ms) | Reduction |
+|---|---|---:|---:|---:|
+| 1 | Redis → PostgreSQL | 163.45 | 83.28 | 49.05% |
+| 2 | PostgreSQL → Redis | 152.52 | 82.64 | 45.81% |
+| 3 | PostgreSQL → Redis | 147.39 | 86.12 | 41.57% |
+| 4 | Redis → PostgreSQL | 149.43 | 84.23 | 43.63% |
+| 5 | Redis → PostgreSQL | 154.46 | 89.89 | 41.80% |
+| 6 | PostgreSQL → Redis | 142.07 | 104.03 | 26.77% |
+| 7 | PostgreSQL → Redis | 141.57 | 88.70 | 37.34% |
+| 8 | Redis → PostgreSQL | 150.85 | 90.05 | 40.30% |
+| 9 | PostgreSQL → Redis | 151.83 | 90.94 | 40.11% |
+| 10 | Redis → PostgreSQL | 190.24 | 83.82 | 55.94% |
+
+Each implementation processed **50 submissions × 20 callbacks per run** after one separate warm-up submission. The 20 runs therefore covered **1,000 measured submissions** and **20,000 measured callback requests**. [Run conditions and evidence inventory](evidence/callback-campaigns/20261127t044255158z-195690/manifest.json)
+
+The headline latencies are rounded medians of the ten run-level p95 values. The headline percentage is the median of the ten per-pair percentage reductions. [Callback statistics](evidence/callback-campaigns/20261127t044255158z-195690/summary.json)
 
 </details>
 
 <details>
-<summary><strong>Console evidence</strong> — 20 original screenshots</summary>
+<summary>Engineering change</summary>
 
-Actual console-window screenshots captured immediately after each measured k6 command completed. Open a pair to view both implementations.
+When multiple testcase callbacks arrive for the same submission, the PostgreSQL implementation acquires a pessimistic write lock on the parent submission within a transaction. It saves the testcase result and queries the detail rows with COUNT/SUM to determine whether judging has finished. Callbacks for that submission compete for the same parent-row lock.
 
-<details>
-<summary>Pair 1 — k6 console screenshots</summary>
-
-**PostgreSQL progress tracking**
-
-![PostgreSQL callback benchmark pair 1](evidence/callback-campaigns/20261127t044255158z-195690/pair-01/postgres/measure/console.png)
-
-**Redis atomic counters**
-
-![Redis callback benchmark pair 1](evidence/callback-campaigns/20261127t044255158z-195690/pair-01/redis/measure/console.png)
+The Redis implementation saves testcase results in PostgreSQL and increments a per-submission counter with Redis INCR. The counter determines when to aggregate the final verdict. Completed counters are deleted, and in-progress counters have a one-hour TTL. The application sends progress and final results through WebSockets. [Redis callback implementation](../backend/src/main/java/com/thanhmila/codelearning/service/oj/OjSubmissionService.java) · [PostgreSQL baseline patch](callback/old.patch)
 
 </details>
 
 <details>
-<summary>Pair 2 — k6 console screenshots</summary>
+<summary>Measurement methodology and calculation formulas</summary>
 
-**PostgreSQL progress tracking**
+| Condition | Callback campaign |
+| --- | --- |
+| Sample unit | One callback HTTP request |
+| Measured metric | k6 `http_req_duration` |
+| Number of comparisons | 10 paired runs |
+| Samples per implementation per comparison | 1,000 callbacks across 50 submissions |
+| Testcases per submission | 20 |
+| Load generation | One k6 VU sends 20 callbacks in parallel, then starts the next batch |
+| Warm-up per implementation per run | One submission, 20 callbacks |
+| Execution order | PostgreSQL first in 5 pairs, Redis first in 5 pairs |
+| IP quota during measurement | 1,000,000 requests/minute in benchmark images |
+| Execution engine | k6 sends predefined Accepted callback payloads |
 
-![PostgreSQL callback benchmark pair 2](evidence/callback-campaigns/20261127t044255158z-195690/pair-02/postgres/measure/console.png)
+### Callback timing and calculation
 
-**Redis atomic counters**
+k6 measures the HTTP request from sending the callback through receiving the backend response. Each run uses fresh backend, PostgreSQL and Redis containers with the same fixtures and backend source snapshot. The request path retains the rate-limit check, and the benchmark build raises the IP quota for continuous callback batches. Archived quota tests exercise both the application quota and the benchmark quota.
 
-![Redis callback benchmark pair 2](evidence/callback-campaigns/20261127t044255158z-195690/pair-02/redis/measure/console.png)
+~~~text
+paired reduction (%) = (PostgreSQL p95 − Redis p95) / PostgreSQL p95 × 100
 
-</details>
+headline reduction = median of the 10 paired reductions
+interquartile range = 25th to 75th percentiles of the 10 paired reductions
+~~~
 
-<details>
-<summary>Pair 3 — k6 console screenshots</summary>
-
-**PostgreSQL progress tracking**
-
-![PostgreSQL callback benchmark pair 3](evidence/callback-campaigns/20261127t044255158z-195690/pair-03/postgres/measure/console.png)
-
-**Redis atomic counters**
-
-![Redis callback benchmark pair 3](evidence/callback-campaigns/20261127t044255158z-195690/pair-03/redis/measure/console.png)
-
-</details>
-
-<details>
-<summary>Pair 4 — k6 console screenshots</summary>
-
-**PostgreSQL progress tracking**
-
-![PostgreSQL callback benchmark pair 4](evidence/callback-campaigns/20261127t044255158z-195690/pair-04/postgres/measure/console.png)
-
-**Redis atomic counters**
-
-![Redis callback benchmark pair 4](evidence/callback-campaigns/20261127t044255158z-195690/pair-04/redis/measure/console.png)
+Each p95 is calculated within its run. The headline summarizes the ten paired reductions using the report's linear-interpolation quantile calculation. [Callback script](callback/callback.ts) · [Statistical calculation](callback/report.mjs) · [Quota test reports](evidence/callback-campaigns/20261127t044255158z-195690/quota-tests)
 
 </details>
 
 <details>
-<summary>Pair 5 — k6 console screenshots</summary>
+<summary>Recorded environment</summary>
 
-**PostgreSQL progress tracking**
+| Component | Recorded configuration |
+|---|---|
+| Measurement dates | November 26–27, 2026 (UTC) |
+| Docker server | Linux, x86_64, Docker 25.0.3 |
+| CPU resources reported by Docker | 12 logical CPUs |
+| Memory reported by Docker | 12,391,276,544 bytes, approximately 11.54 GiB |
+| Backend | Java 21, Spring Boot 3.5.7, production Spring profile |
+| Application database and cache | PostgreSQL 15 Alpine, Redis 7 Alpine |
+| Load generator | Grafana k6 2.0.0 |
+| Backend source revision recorded in the callback manifest | `d8c52c70f8dbd207ab4fd3dc4edb0ab6f1c5d0a9` |
 
-![PostgreSQL callback benchmark pair 5](evidence/callback-campaigns/20261127t044255158z-195690/pair-05/postgres/measure/console.png)
-
-**Redis atomic counters**
-
-![Redis callback benchmark pair 5](evidence/callback-campaigns/20261127t044255158z-195690/pair-05/redis/measure/console.png)
-
-</details>
-
-<details>
-<summary>Pair 6 — k6 console screenshots</summary>
-
-**PostgreSQL progress tracking**
-
-![PostgreSQL callback benchmark pair 6](evidence/callback-campaigns/20261127t044255158z-195690/pair-06/postgres/measure/console.png)
-
-**Redis atomic counters**
-
-![Redis callback benchmark pair 6](evidence/callback-campaigns/20261127t044255158z-195690/pair-06/redis/measure/console.png)
+The callback manifest retains the backend source hash, fixture and script hashes, execution order, Docker resource information and image IDs used during measurement. Archived source hashes identify the snapshot used for those runs, including files whose paths subsequently moved. [Callback manifest](evidence/callback-campaigns/20261127t044255158z-195690/manifest.json)
 
 </details>
 
 <details>
-<summary>Pair 7 — k6 console screenshots</summary>
+<summary>Reproduce and verify</summary>
 
-**PostgreSQL progress tracking**
+Run the following commands from the repository root. The benchmark runners require Docker with Compose, Git and Node.js 22.18 or newer.
 
-![PostgreSQL callback benchmark pair 7](evidence/callback-campaigns/20261127t044255158z-195690/pair-07/postgres/measure/console.png)
+Verify the archived measurements and SHA-256 checksums.
 
-**Redis atomic counters**
+~~~sh
+node performance-testing/tools/evidence.mjs
+~~~
 
-![Redis callback benchmark pair 7](evidence/callback-campaigns/20261127t044255158z-195690/pair-07/redis/measure/console.png)
+Run the ten-pair continuous callback campaign.
 
-</details>
+~~~sh
+node performance-testing/callback/run.mjs --pairs 10 --unthrottled
+~~~
 
-<details>
-<summary>Pair 8 — k6 console screenshots</summary>
+On Windows, add `--screenshots` to capture each measured k6 console window. New callback campaigns archive their generated report and measurements under `evidence/callback-campaigns/<run-id>/`.
 
-**PostgreSQL progress tracking**
+Check the scripts and reporting logic.
 
-![PostgreSQL callback benchmark pair 8](evidence/callback-campaigns/20261127t044255158z-195690/pair-08/postgres/measure/console.png)
+~~~sh
+npm ci --prefix performance-testing
+npm test --prefix performance-testing
+npm run typecheck --prefix performance-testing
+~~~
 
-**Redis atomic counters**
+Regenerate the chart from the archived callback summary.
 
-![Redis callback benchmark pair 8](evidence/callback-campaigns/20261127t044255158z-195690/pair-08/redis/measure/console.png)
-
-</details>
-
-<details>
-<summary>Pair 9 — k6 console screenshots</summary>
-
-**PostgreSQL progress tracking**
-
-![PostgreSQL callback benchmark pair 9](evidence/callback-campaigns/20261127t044255158z-195690/pair-09/postgres/measure/console.png)
-
-**Redis atomic counters**
-
-![Redis callback benchmark pair 9](evidence/callback-campaigns/20261127t044255158z-195690/pair-09/redis/measure/console.png)
+~~~sh
+npm run chart --prefix performance-testing
+~~~
 
 </details>
 
 <details>
-<summary>Pair 10 — k6 console screenshots</summary>
+<summary>Evidence inventory and k6 console screenshots</summary>
 
-**PostgreSQL progress tracking**
+| Artifact | Contents |
+|---|---|
+| [Callback campaign summary](evidence/callback-campaigns/20261127t044255158z-195690/summary.json) | All ten paired p95 values, reductions, median and quartiles |
+| [Callback campaign manifest](evidence/callback-campaigns/20261127t044255158z-195690/manifest.json) | Conditions, source hashes, image IDs and per-file SHA-256 checksums |
+| [Evidence manifest](evidence/manifest.json) | Archive file inventory and SHA-256 checksums |
 
-![PostgreSQL callback benchmark pair 10](evidence/callback-campaigns/20261127t044255158z-195690/pair-10/postgres/measure/console.png)
+### Original k6 console screenshots
 
-**Redis atomic counters**
+The callback campaign includes 20 original console-window captures taken after the measured commands completed. Open an image to inspect the corresponding k6 output.
 
-![Redis callback benchmark pair 10](evidence/callback-campaigns/20261127t044255158z-195690/pair-10/redis/measure/console.png)
+| Pair | PostgreSQL | Redis |
+|---|---|---|
+| 1 | [PostgreSQL console](evidence/callback-campaigns/20261127t044255158z-195690/pair-01/postgres/measure/console.png) | [Redis console](evidence/callback-campaigns/20261127t044255158z-195690/pair-01/redis/measure/console.png) |
+| 2 | [PostgreSQL console](evidence/callback-campaigns/20261127t044255158z-195690/pair-02/postgres/measure/console.png) | [Redis console](evidence/callback-campaigns/20261127t044255158z-195690/pair-02/redis/measure/console.png) |
+| 3 | [PostgreSQL console](evidence/callback-campaigns/20261127t044255158z-195690/pair-03/postgres/measure/console.png) | [Redis console](evidence/callback-campaigns/20261127t044255158z-195690/pair-03/redis/measure/console.png) |
+| 4 | [PostgreSQL console](evidence/callback-campaigns/20261127t044255158z-195690/pair-04/postgres/measure/console.png) | [Redis console](evidence/callback-campaigns/20261127t044255158z-195690/pair-04/redis/measure/console.png) |
+| 5 | [PostgreSQL console](evidence/callback-campaigns/20261127t044255158z-195690/pair-05/postgres/measure/console.png) | [Redis console](evidence/callback-campaigns/20261127t044255158z-195690/pair-05/redis/measure/console.png) |
+| 6 | [PostgreSQL console](evidence/callback-campaigns/20261127t044255158z-195690/pair-06/postgres/measure/console.png) | [Redis console](evidence/callback-campaigns/20261127t044255158z-195690/pair-06/redis/measure/console.png) |
+| 7 | [PostgreSQL console](evidence/callback-campaigns/20261127t044255158z-195690/pair-07/postgres/measure/console.png) | [Redis console](evidence/callback-campaigns/20261127t044255158z-195690/pair-07/redis/measure/console.png) |
+| 8 | [PostgreSQL console](evidence/callback-campaigns/20261127t044255158z-195690/pair-08/postgres/measure/console.png) | [Redis console](evidence/callback-campaigns/20261127t044255158z-195690/pair-08/redis/measure/console.png) |
+| 9 | [PostgreSQL console](evidence/callback-campaigns/20261127t044255158z-195690/pair-09/postgres/measure/console.png) | [Redis console](evidence/callback-campaigns/20261127t044255158z-195690/pair-09/redis/measure/console.png) |
+| 10 | [PostgreSQL console](evidence/callback-campaigns/20261127t044255158z-195690/pair-10/postgres/measure/console.png) | [Redis console](evidence/callback-campaigns/20261127t044255158z-195690/pair-10/redis/measure/console.png) |
 
 </details>
-
-</details>
-
-<details>
-<summary><strong>Method</strong> — workload, controls and calculation</summary>
-
-- Each run measures **50 submissions × 20 callbacks**, with 1 separate warm-up submission. k6 sends Accepted testcase payloads directly to the backend.
-- Fresh PostgreSQL, Redis and backend per run; the same source snapshot and fixtures for both implementations.
-- Order is balanced: **5 pairs start with PostgreSQL**, **5 with Redis**.
-- Continuous batches without artificial pauses. IP quota is 1,000,000/minute only in the test images; the rate-limit check stays in the request path. Production configuration is unchanged.
-- Metric: k6 `http_req_duration`. Calculate `(PostgreSQL p95 − Redis p95) / PostgreSQL p95 × 100` for each pair, then take the median of those percentages.
-- Percentiles are calculated per run; no pooled percentile is claimed. Results describe this local callback workload.
-
-</details>
-
-## Reproduce
-
-Docker/Compose, Git and Node.js 22.18+. Windows is required for console screenshots. From the repository root:
-
-```powershell
-node performance-testing/callback/run.mjs --pairs 10 --screenshots --unthrottled
-```
-
-Verify the archived results: `node performance-testing/tools/evidence.mjs`.
