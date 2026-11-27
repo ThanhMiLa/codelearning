@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="858" viewBox="0 0 1100 858" role="img" aria-label="Redis atomic counters k6 summary rendered from archived log">
+<rect width="1100" height="858" fill="#111923"/>
+<g font-family="monospace" font-size="14" fill="#e3eaf2" xml:space="preserve">
+<text x="26" y="32" font-size="18" font-weight="700">Redis atomic counters</text>
+<text x="26" y="56" fill="#a4b7ce">Measured-run k6 console output · rendered from archived k6.txt</text>
+<text x="26" y="88">  █ THRESHOLDS </text>
+<text x="26" y="110"></text>
+<text x="26" y="132">    checks</text>
+<text x="26" y="154">    ✓ 'rate==1' rate=100.00%</text>
+<text x="26" y="176"></text>
+<text x="26" y="198">    http_req_failed</text>
+<text x="26" y="220">    ✓ 'rate==0' rate=0.00%</text>
+<text x="26" y="242"></text>
+<text x="26" y="264">    http_reqs</text>
+<text x="26" y="286">    ✓ 'count==10000' count=10000</text>
+<text x="26" y="308"></text>
+<text x="26" y="330"></text>
+<text x="26" y="352">  █ TOTAL RESULTS </text>
+<text x="26" y="374"></text>
+<text x="26" y="396">    checks_total.......: 10000   992.004051/s</text>
+<text x="26" y="418">    checks_succeeded...: 100.00% 10000 out of 10000</text>
+<text x="26" y="440">    checks_failed......: 0.00%   0 out of 10000</text>
+<text x="26" y="462"></text>
+<text x="26" y="484"></text>
+<text x="26" y="506">    HTTP</text>
+<text x="26" y="528">    http_req_duration..............: avg=10.35ms min=2.7ms   med=9.08ms  max=74.44ms p(90)=16.8ms  p(95)=21.14ms</text>
+<text x="26" y="550">      { expected_response:true }...: avg=10.35ms min=2.7ms   med=9.08ms  max=74.44ms p(90)=16.8ms  p(95)=21.14ms</text>
+<text x="26" y="572">    http_req_failed................: 0.00%  0 out of 10000</text>
+<text x="26" y="594">    http_reqs......................: 10000  992.004051/s</text>
+<text x="26" y="616"></text>
+<text x="26" y="638">    EXECUTION</text>
+<text x="26" y="660">    iteration_duration.............: avg=20.14ms min=12.47ms med=18.19ms max=75.39ms p(90)=27.04ms p(95)=35.83ms</text>
+<text x="26" y="682">    iterations.....................: 500    49.600203/s</text>
+<text x="26" y="704">    vus............................: 1      min=1          max=1</text>
+<text x="26" y="726">    vus_max........................: 1      min=1          max=1</text>
+<text x="26" y="748"></text>
+<text x="26" y="770">    NETWORK</text>
+<text x="26" y="792">    data_received..................: 5.2 MB 516 kB/s</text>
+<text x="26" y="814">    data_sent......................: 3.3 MB 329 kB/s</text>
+</g></svg>

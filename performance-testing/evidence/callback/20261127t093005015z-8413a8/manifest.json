@@ -1,0 +1,431 @@
+{
+  "schemaVersion": 2,
+  "metric": "http_req_duration",
+  "aggregation": "p95 of all measured callback durations per implementation",
+  "tools": {
+    "k6": "k6 v2.0.0 (commit/devel, go1.26.3, darwin/arm64)",
+    "java": "openjdk version \"21.0.11\" 2026-04-21\nOpenJDK Runtime Environment Homebrew (build 21.0.11)\nOpenJDK 64-Bit Server VM Homebrew (build 21.0.11, mixed mode, sharing)",
+    "maven": "Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)\nMaven home: /opt/homebrew/Cellar/maven/3.9.16/libexec\nJava version: 21.0.11, vendor: Homebrew, runtime: /opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home\nDefault locale: en_VN, platform encoding: UTF-8\nOS name: \"mac os x\", version: \"26.5.1\", arch: \"aarch64\", family: \"mac\""
+  },
+  "runId": "20261127t093005015z-8413a8",
+  "startedAt": "2026-11-27T09:30:06.383Z",
+  "settings": {
+    "smoke": false,
+    "reverse": false,
+    "localTools": true
+  },
+  "conditions": {
+    "measuredSubmissions": 500,
+    "warmupSubmissions": 1,
+    "callbacksPerSubmission": 20,
+    "vus": 1,
+    "concurrentCallbacks": 20,
+    "pauseBetweenMeasuredBatchesSeconds": 0,
+    "warmupReplenishmentSeconds": 0,
+    "ipQuotaPerMinute": 1000000,
+    "rateLimitCheckRetained": true,
+    "profile": "prod",
+    "backendSourceHash": "171e46df82621e35dc56e2415ab78c6e5226c3bbbdfd1c47ab24d1c301965ef8",
+    "sourceHashes": {
+      "schema.sql": "8e58a90b59d2b53a733146a2376e1d0e847282664c5494814577bddab03f53d3",
+      "indexes.sql": "f6aa4a06d9e9fed3874ce9e94d91e5305beaa8af7eee5ce3132e578868d6f612",
+      "compatibility.sql": "714b1e54198218ea05828425c91baef43080338f0f04564814ec4c9f06156551",
+      "seed.sql": "afecfb292402aebc8a6babd6ef533bbea2f3c869446d6410b41c16e99ebf521d",
+      "verify.sql": "cec8b5e26a077a25f26abad13e19b9b86bec09cd76150d59bdefdbf1fa48e5e1",
+      "postgres-baseline.patch": "59d2f079c0798c92385e43539f728b4738445ebce413a000ed2f4841de4e8dd1",
+      "callback.ts": "fc4ab732b2f3b744f9cadd9090a2726bad5214ed5b443c9e360efdf35262f9d4",
+      "security-probe.ts": "e6cc372ebd3dd9599c3fec3866539cd3c8bab5f0ab915888da76e6d6a0df485b",
+      "compose.yml": "46645e41a86cd2fca35ae5d3a515b823de8f9b5588b18ce553d380874aaf3f37",
+      "run.mjs": "f7ee2c270055874b8070edd429da34bf42c068d7b6f31c1f55b282bc8ef8293a",
+      "report.mjs": "8ed2dd2954c889777e1ff9bfde126af869ec45b267ec7a98fb61b9456e564157",
+      "quota.mjs": "8a2ef786669a375e615d0c87a0f75259f9e59a3f56278dab40f7cb1039aa2fee",
+      "chart.mjs": "44afe40e807381bfa88f783a9efa0bd3621ded47a84c314b2945fc1b6fe4fd95",
+      "evidence.mjs": "f14308228470407928b2b05346a7900e226528a3c95585dfb40c803abf5bb501",
+      "RateLimitBenchmarkTest.java": "e4b7be31ff70e954b7287931cedcf17c2eeda513540b37bad3fece49361b29a5",
+      "RateLimitService.benchmark.java": "310641732fcc28465bb726ae0fd330ff75e47ba932d52b4a65a6555a772ab6df"
+    },
+    "imageIds": {
+      "runtime": "sha256:63bb4b7fbcbd598e58fdbbb9fb11691391a4b5d43d5acd09f07e69c8fba2dbeb",
+      "postgres": "sha256:71239bb2f0d8d4cac52dbcf04d6cab45ed1939fbd1fdc69778e55004dac0cdb6",
+      "redis": "sha256:bbce1773ddd486b4dd950e26333908b03d53ca6aad358cff728292fed58846a2"
+    }
+  },
+  "plan": [
+    {
+      "number": 1,
+      "order": [
+        "postgres",
+        "redis"
+      ]
+    }
+  ],
+  "dockerInfo": {
+    "os": "linux",
+    "architecture": "aarch64",
+    "cpus": 10,
+    "memoryBytes": 8216862720,
+    "cgroup": "2",
+    "version": "29.5.3"
+  },
+  "images": {
+    "maven": "maven:3.9.6-eclipse-temurin-21-alpine",
+    "runtime": "eclipse-temurin:21-jdk",
+    "postgres": "postgres:15-alpine",
+    "redis": "redis:7-alpine",
+    "k6": "grafana/k6:2.0.0"
+  },
+  "imageIds": {
+    "runtime": "sha256:63bb4b7fbcbd598e58fdbbb9fb11691391a4b5d43d5acd09f07e69c8fba2dbeb",
+    "postgres": "sha256:71239bb2f0d8d4cac52dbcf04d6cab45ed1939fbd1fdc69778e55004dac0cdb6",
+    "redis": "sha256:bbce1773ddd486b4dd950e26333908b03d53ca6aad358cff728292fed58846a2"
+  },
+  "gitRevision": "3a198eaf51cbf6743a3ad481f47334423879d4b3",
+  "labels": {
+    "postgres": "PostgreSQL row locks",
+    "redis": "Redis atomic counters"
+  },
+  "runtimeImages": {
+    "postgres": {
+      "tag": "codelearning-callback-postgres:20261127t093005015z-8413a8",
+      "id": "sha256:c3fec656d0810ce9f7e6fb3d95c980d7873dfa4051851a13a0367befbf01ea02"
+    },
+    "redis": {
+      "tag": "codelearning-callback-redis:20261127t093005015z-8413a8",
+      "id": "sha256:af5b147562e3d33fc050e968ef37c01111825ee94729d3f3ea0fb573e63897fe"
+    }
+  },
+  "results": {
+    "postgres": {
+      "valid": true,
+      "pair": 1,
+      "implementation": "postgres",
+      "label": "PostgreSQL row locks",
+      "conditions": {
+        "measuredSubmissions": 500,
+        "warmupSubmissions": 1,
+        "callbacksPerSubmission": 20,
+        "vus": 1,
+        "concurrentCallbacks": 20,
+        "pauseBetweenMeasuredBatchesSeconds": 0,
+        "warmupReplenishmentSeconds": 0,
+        "ipQuotaPerMinute": 1000000,
+        "rateLimitCheckRetained": true,
+        "profile": "prod",
+        "backendSourceHash": "171e46df82621e35dc56e2415ab78c6e5226c3bbbdfd1c47ab24d1c301965ef8",
+        "sourceHashes": {
+          "schema.sql": "8e58a90b59d2b53a733146a2376e1d0e847282664c5494814577bddab03f53d3",
+          "indexes.sql": "f6aa4a06d9e9fed3874ce9e94d91e5305beaa8af7eee5ce3132e578868d6f612",
+          "compatibility.sql": "714b1e54198218ea05828425c91baef43080338f0f04564814ec4c9f06156551",
+          "seed.sql": "afecfb292402aebc8a6babd6ef533bbea2f3c869446d6410b41c16e99ebf521d",
+          "verify.sql": "cec8b5e26a077a25f26abad13e19b9b86bec09cd76150d59bdefdbf1fa48e5e1",
+          "postgres-baseline.patch": "59d2f079c0798c92385e43539f728b4738445ebce413a000ed2f4841de4e8dd1",
+          "callback.ts": "fc4ab732b2f3b744f9cadd9090a2726bad5214ed5b443c9e360efdf35262f9d4",
+          "security-probe.ts": "e6cc372ebd3dd9599c3fec3866539cd3c8bab5f0ab915888da76e6d6a0df485b",
+          "compose.yml": "46645e41a86cd2fca35ae5d3a515b823de8f9b5588b18ce553d380874aaf3f37",
+          "run.mjs": "f7ee2c270055874b8070edd429da34bf42c068d7b6f31c1f55b282bc8ef8293a",
+          "report.mjs": "8ed2dd2954c889777e1ff9bfde126af869ec45b267ec7a98fb61b9456e564157",
+          "quota.mjs": "8a2ef786669a375e615d0c87a0f75259f9e59a3f56278dab40f7cb1039aa2fee",
+          "chart.mjs": "44afe40e807381bfa88f783a9efa0bd3621ded47a84c314b2945fc1b6fe4fd95",
+          "evidence.mjs": "f14308228470407928b2b05346a7900e226528a3c95585dfb40c803abf5bb501",
+          "RateLimitBenchmarkTest.java": "e4b7be31ff70e954b7287931cedcf17c2eeda513540b37bad3fece49361b29a5",
+          "RateLimitService.benchmark.java": "310641732fcc28465bb726ae0fd330ff75e47ba932d52b4a65a6555a772ab6df"
+        },
+        "imageIds": {
+          "runtime": "sha256:63bb4b7fbcbd598e58fdbbb9fb11691391a4b5d43d5acd09f07e69c8fba2dbeb",
+          "postgres": "sha256:71239bb2f0d8d4cac52dbcf04d6cab45ed1939fbd1fdc69778e55004dac0cdb6",
+          "redis": "sha256:bbce1773ddd486b4dd950e26333908b03d53ca6aad358cff728292fed58846a2"
+        }
+      },
+      "latency": {
+        "max": 248.158,
+        "p(90)": 38.518800000000006,
+        "p(95)": 45.995299999999986,
+        "avg": 22.23930799999992,
+        "min": 3.003,
+        "med": 18.9475
+      },
+      "finishedAt": "2026-11-27T09:31:25.663Z"
+    },
+    "redis": {
+      "valid": true,
+      "pair": 1,
+      "implementation": "redis",
+      "label": "Redis atomic counters",
+      "conditions": {
+        "measuredSubmissions": 500,
+        "warmupSubmissions": 1,
+        "callbacksPerSubmission": 20,
+        "vus": 1,
+        "concurrentCallbacks": 20,
+        "pauseBetweenMeasuredBatchesSeconds": 0,
+        "warmupReplenishmentSeconds": 0,
+        "ipQuotaPerMinute": 1000000,
+        "rateLimitCheckRetained": true,
+        "profile": "prod",
+        "backendSourceHash": "171e46df82621e35dc56e2415ab78c6e5226c3bbbdfd1c47ab24d1c301965ef8",
+        "sourceHashes": {
+          "schema.sql": "8e58a90b59d2b53a733146a2376e1d0e847282664c5494814577bddab03f53d3",
+          "indexes.sql": "f6aa4a06d9e9fed3874ce9e94d91e5305beaa8af7eee5ce3132e578868d6f612",
+          "compatibility.sql": "714b1e54198218ea05828425c91baef43080338f0f04564814ec4c9f06156551",
+          "seed.sql": "afecfb292402aebc8a6babd6ef533bbea2f3c869446d6410b41c16e99ebf521d",
+          "verify.sql": "cec8b5e26a077a25f26abad13e19b9b86bec09cd76150d59bdefdbf1fa48e5e1",
+          "postgres-baseline.patch": "59d2f079c0798c92385e43539f728b4738445ebce413a000ed2f4841de4e8dd1",
+          "callback.ts": "fc4ab732b2f3b744f9cadd9090a2726bad5214ed5b443c9e360efdf35262f9d4",
+          "security-probe.ts": "e6cc372ebd3dd9599c3fec3866539cd3c8bab5f0ab915888da76e6d6a0df485b",
+          "compose.yml": "46645e41a86cd2fca35ae5d3a515b823de8f9b5588b18ce553d380874aaf3f37",
+          "run.mjs": "f7ee2c270055874b8070edd429da34bf42c068d7b6f31c1f55b282bc8ef8293a",
+          "report.mjs": "8ed2dd2954c889777e1ff9bfde126af869ec45b267ec7a98fb61b9456e564157",
+          "quota.mjs": "8a2ef786669a375e615d0c87a0f75259f9e59a3f56278dab40f7cb1039aa2fee",
+          "chart.mjs": "44afe40e807381bfa88f783a9efa0bd3621ded47a84c314b2945fc1b6fe4fd95",
+          "evidence.mjs": "f14308228470407928b2b05346a7900e226528a3c95585dfb40c803abf5bb501",
+          "RateLimitBenchmarkTest.java": "e4b7be31ff70e954b7287931cedcf17c2eeda513540b37bad3fece49361b29a5",
+          "RateLimitService.benchmark.java": "310641732fcc28465bb726ae0fd330ff75e47ba932d52b4a65a6555a772ab6df"
+        },
+        "imageIds": {
+          "runtime": "sha256:63bb4b7fbcbd598e58fdbbb9fb11691391a4b5d43d5acd09f07e69c8fba2dbeb",
+          "postgres": "sha256:71239bb2f0d8d4cac52dbcf04d6cab45ed1939fbd1fdc69778e55004dac0cdb6",
+          "redis": "sha256:bbce1773ddd486b4dd950e26333908b03d53ca6aad358cff728292fed58846a2"
+        }
+      },
+      "latency": {
+        "min": 2.705,
+        "med": 9.084,
+        "max": 74.445,
+        "p(90)": 16.8048,
+        "p(95)": 21.146549999999994,
+        "avg": 10.356070700000013
+      },
+      "finishedAt": "2026-11-27T09:31:53.092Z"
+    }
+  },
+  "finishedAt": "2026-11-27T09:31:56.349Z",
+  "files": [
+    {
+      "path": "pair-01/postgres/result.json",
+      "bytes": 2543,
+      "sha256": "acd6edada63338eba7724ebe86eadd9774197d5f20bf55bb3d607aa190b84825"
+    },
+    {
+      "path": "pair-01/postgres/security/k6.json",
+      "bytes": 2805,
+      "sha256": "2179787586b55644a540e4c1bb09a75f42cbc48088247e209eb0c8a6596d3312"
+    },
+    {
+      "path": "pair-01/postgres/security/k6.txt",
+      "bytes": 913,
+      "sha256": "205f078e705520de8caa5294c8d85f1d06cbc349f7245661990a4a7fc313001e"
+    },
+    {
+      "path": "pair-01/postgres/security/verify.txt",
+      "bytes": 59,
+      "sha256": "371045cb8e41ff0a61ca530697310efac0132bac07077d1baee6dfa4288756c7"
+    },
+    {
+      "path": "pair-01/postgres/warmup/k6.json",
+      "bytes": 3091,
+      "sha256": "ea8419db599b77a0c8d9a823ecb47cc66f643befa389f7809745ecb720fb3ca1"
+    },
+    {
+      "path": "pair-01/postgres/warmup/k6.txt",
+      "bytes": 1248,
+      "sha256": "f700c395ccdb131b8308f860aabb81b3c76fff66a9f744e8405f29e4c7f8569b"
+    },
+    {
+      "path": "pair-01/postgres/warmup/verify.txt",
+      "bytes": 59,
+      "sha256": "bcefffca1b1ab431c151473e274d77116f4d89dbb21ce56c4f72879b18508be5"
+    },
+    {
+      "path": "pair-01/postgres/warmup/samples.json",
+      "bytes": 436,
+      "sha256": "9888daa4bf3f491fc55887a5af7c31d1e3d7341271d09331f177fc04f64c7e95"
+    },
+    {
+      "path": "pair-01/postgres/measure/k6.json",
+      "bytes": 3271,
+      "sha256": "749a87e61b142e4ccbcc9a29d5cdffb8d3d3ac94874ea7e30d2d2f18523bbae6"
+    },
+    {
+      "path": "pair-01/postgres/measure/k6.txt",
+      "bytes": 123379,
+      "sha256": "fb0f58c735ceda6766d3da0d6d8a8b618250788426adaeea07d498e2b2b41df4"
+    },
+    {
+      "path": "pair-01/postgres/measure/verify.txt",
+      "bytes": 63,
+      "sha256": "a87036affd0a00b13b55b88d4bb7d49c3d1b912ac0d83244a08589617496498b"
+    },
+    {
+      "path": "pair-01/postgres/measure/samples.json",
+      "bytes": 208257,
+      "sha256": "5299a8c5478c49ff9ce6db3f5c3018a39fb03a559b1a76fe4b0fa2a7df1fc5ba"
+    },
+    {
+      "path": "quota-tests/postgres/quota-default-tests.xml",
+      "bytes": 46896,
+      "sha256": "3a4ef89b58897290c3ec3b8f0c2e8dc4f5fff55d29ab55f9459e42f277b8695a"
+    },
+    {
+      "path": "quota-tests/postgres/quota-benchmark-tests.xml",
+      "bytes": 46900,
+      "sha256": "b84ffd7f35d10f96ee331740ac7e2b37248c21cc88e77d7e6744a7ef082c7144"
+    },
+    {
+      "path": "pair-01/redis/result.json",
+      "bytes": 2528,
+      "sha256": "21694d2d5998c4e0747a515c377e1be0401eceb9574650472623c45f2059586f"
+    },
+    {
+      "path": "pair-01/redis/security/k6.json",
+      "bytes": 2807,
+      "sha256": "ed1ee5158a5f5292143cb71835be6cea5a6b4faa70116ae234654ab90d2c4335"
+    },
+    {
+      "path": "pair-01/redis/security/k6.txt",
+      "bytes": 918,
+      "sha256": "d24d5aaf0a7ab4a5240403873317d0c0212818bc05ae302116bcee4995b1ba5e"
+    },
+    {
+      "path": "pair-01/redis/security/verify.txt",
+      "bytes": 59,
+      "sha256": "371045cb8e41ff0a61ca530697310efac0132bac07077d1baee6dfa4288756c7"
+    },
+    {
+      "path": "pair-01/redis/warmup/k6.json",
+      "bytes": 3094,
+      "sha256": "346fb737af97cf7303eff662021be0e7fcd200899c7ab4b62496a74278f5e184"
+    },
+    {
+      "path": "pair-01/redis/warmup/k6.txt",
+      "bytes": 1253,
+      "sha256": "f3f925ac15f8bf2308f9d68afb9cc11b5e574dbf4a00f8b85637cb7277c92568"
+    },
+    {
+      "path": "pair-01/redis/warmup/verify.txt",
+      "bytes": 59,
+      "sha256": "bcefffca1b1ab431c151473e274d77116f4d89dbb21ce56c4f72879b18508be5"
+    },
+    {
+      "path": "pair-01/redis/warmup/samples.json",
+      "bytes": 439,
+      "sha256": "e56e47c9ee960d25554005472cb21003332ce128f9b4257452892a62edef562e"
+    },
+    {
+      "path": "pair-01/redis/measure/k6.json",
+      "bytes": 3246,
+      "sha256": "5811238aed1a6c3490ab256c0acae4f11153cedce90b94112b64ab2b638746d5"
+    },
+    {
+      "path": "pair-01/redis/measure/k6.txt",
+      "bytes": 119025,
+      "sha256": "cd6d060d24f539fe56f8d1c94fa2656af828720d5b1b13f2456ae5e4df0b18f1"
+    },
+    {
+      "path": "pair-01/redis/measure/verify.txt",
+      "bytes": 63,
+      "sha256": "a87036affd0a00b13b55b88d4bb7d49c3d1b912ac0d83244a08589617496498b"
+    },
+    {
+      "path": "pair-01/redis/measure/samples.json",
+      "bytes": 203906,
+      "sha256": "e6b0e79d39b11623d6d76aba791e4b07321c0f8cf715410d829130b109957784"
+    },
+    {
+      "path": "quota-tests/redis/quota-default-tests.xml",
+      "bytes": 46873,
+      "sha256": "0f85eef37deee0dc3d5e8947160a8392b806987e65f78a7302cab6b8319363ae"
+    },
+    {
+      "path": "quota-tests/redis/quota-benchmark-tests.xml",
+      "bytes": 46873,
+      "sha256": "8e0300dc74a9c1d0aefd80c3ee3b7ecc0faedf4f10461f622074ab90ae3df453"
+    },
+    {
+      "path": "reproduction/RateLimitBenchmarkTest.java",
+      "bytes": 1884,
+      "sha256": "e4b7be31ff70e954b7287931cedcf17c2eeda513540b37bad3fece49361b29a5"
+    },
+    {
+      "path": "reproduction/RateLimitService.benchmark.java",
+      "bytes": 1697,
+      "sha256": "310641732fcc28465bb726ae0fd330ff75e47ba932d52b4a65a6555a772ab6df"
+    },
+    {
+      "path": "reproduction/callback.ts",
+      "bytes": 2355,
+      "sha256": "fc4ab732b2f3b744f9cadd9090a2726bad5214ed5b443c9e360efdf35262f9d4"
+    },
+    {
+      "path": "reproduction/compatibility.sql",
+      "bytes": 909,
+      "sha256": "714b1e54198218ea05828425c91baef43080338f0f04564814ec4c9f06156551"
+    },
+    {
+      "path": "reproduction/compose.yml",
+      "bytes": 1480,
+      "sha256": "46645e41a86cd2fca35ae5d3a515b823de8f9b5588b18ce553d380874aaf3f37"
+    },
+    {
+      "path": "reproduction/indexes.sql",
+      "bytes": 3366,
+      "sha256": "f6aa4a06d9e9fed3874ce9e94d91e5305beaa8af7eee5ce3132e578868d6f612"
+    },
+    {
+      "path": "reproduction/postgres-baseline.patch",
+      "bytes": 4797,
+      "sha256": "59d2f079c0798c92385e43539f728b4738445ebce413a000ed2f4841de4e8dd1"
+    },
+    {
+      "path": "reproduction/quota.mjs",
+      "bytes": 857,
+      "sha256": "8a2ef786669a375e615d0c87a0f75259f9e59a3f56278dab40f7cb1039aa2fee"
+    },
+    {
+      "path": "reproduction/schema.sql",
+      "bytes": 66181,
+      "sha256": "8e58a90b59d2b53a733146a2376e1d0e847282664c5494814577bddab03f53d3"
+    },
+    {
+      "path": "reproduction/security-probe.ts",
+      "bytes": 934,
+      "sha256": "e6cc372ebd3dd9599c3fec3866539cd3c8bab5f0ab915888da76e6d6a0df485b"
+    },
+    {
+      "path": "reproduction/seed.sql",
+      "bytes": 1303,
+      "sha256": "afecfb292402aebc8a6babd6ef533bbea2f3c869446d6410b41c16e99ebf521d"
+    },
+    {
+      "path": "reproduction/verify.sql",
+      "bytes": 855,
+      "sha256": "cec8b5e26a077a25f26abad13e19b9b86bec09cd76150d59bdefdbf1fa48e5e1"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 318,
+      "sha256": "67771b9aaaf99b1ac56146e9650340804321ecc4aea15a7f8bdf22100f30d07b"
+    },
+    {
+      "path": "postgres-console.svg",
+      "bytes": 2570,
+      "sha256": "02e5091e3384c3c6c89e94fb8cde5731405046ea6657c14897078a4c53c461c7"
+    },
+    {
+      "path": "redis-console.svg",
+      "bytes": 2569,
+      "sha256": "5da573c17beec04ff24a7d828da9fd1dd8b9afd3e7bc5d3a2cb4ad8d3c812749"
+    },
+    {
+      "path": "chart-callback-latency.svg",
+      "bytes": 13603,
+      "sha256": "801bf076e0ed8fd5b3b2e4ff358a2e7c0849acf94f005d65d37ed04efa243b82"
+    }
+  ],
+  "removedSourceSnapshots": {
+    "run.mjs": "f7ee2c270055874b8070edd429da34bf42c068d7b6f31c1f55b282bc8ef8293a",
+    "report.mjs": "8ed2dd2954c889777e1ff9bfde126af869ec45b267ec7a98fb61b9456e564157",
+    "evidence.mjs": "f14308228470407928b2b05346a7900e226528a3c95585dfb40c803abf5bb501",
+    "chart.mjs": "44afe40e807381bfa88f783a9efa0bd3621ded47a84c314b2945fc1b6fe4fd95"
+  },
+  "sourceSnapshotRetention": "Obsolete runner, reporting and verification snapshots were removed during callback-only cleanup. Their original input SHA-256 hashes are retained. Measured outputs and retained execution fixtures are byte-preserved."
+}

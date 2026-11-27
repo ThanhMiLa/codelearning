@@ -2,64 +2,114 @@ import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { quantile } from '../callback/report.mjs';
+import { labels } from '../callback/report.mjs';
 
-export const callbackSummaryPath = 'callback-campaigns/20261127t044255158z-195690/summary.json';
 const evidenceRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../evidence');
+const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
-export function renderChart(summary) {
-  const pairs = summary.pairs;
-  assert.equal(pairs.length, summary.pairCount);
-  const postgres = pairs.map(pair => pair.postgresP95Ms);
-  const redis = pairs.map(pair => pair.redisP95Ms);
-  assert.ok([...postgres, ...redis].every(value => Number.isFinite(value) && value > 0));
-  const medians = [quantile(postgres, 0.5), quantile(redis, 0.5)];
-  const maximum = Math.ceil(Math.max(...postgres, ...redis) / 50) * 50;
-  const left = 76;
-  const top = 70;
-  const bottom = 302;
-  const plotWidth = 760;
-  const groupWidth = plotWidth / pairs.length;
-  const barWidth = groupWidth * 0.29;
-  const y = value => bottom - value / maximum * (bottom - top);
+export function latencyBlocks(samples, windowSize = 100) {
+  assert.ok(Number.isSafeInteger(windowSize) && windowSize > 0);
+  const values = samples.flatMap(sample => sample.durationsMs);
+  assert.ok(values.length > 0 && values.every(value => Number.isFinite(value) && value >= 0));
+  const points = [];
+  for (let start = 0; start < values.length; start += windowSize) {
+    const block = values.slice(start, start + windowSize);
+    points.push({
+      index: start + (block.length - 1) / 2,
+      meanMs: block.reduce((sum, value) => sum + value, 0) / block.length,
+      count: block.length,
+    });
+  }
+  return { sampleCount: values.length, points };
+}
+
+export function renderLatencyChart(postgresSamples, redisSamples, windowSize = 100) {
+  const series = [postgresSamples, redisSamples].map(samples => latencyBlocks(samples, windowSize));
+  assert.equal(series[0].sampleCount, series[1].sampleCount);
+  assert.ok(series.every(value => value.points.length > 1));
+  const count = series[0].sampleCount;
+  const width = 1200;
+  const height = 490;
+  const left = 78;
+  const right = 1168;
+  const top = 116;
+  const bottom = 386;
+  const maximum = Math.max(...series.flatMap(value => value.points.map(point => point.meanMs)));
+  const step = Math.max(1, 10 ** Math.floor(Math.log10(Math.max(1, maximum))) / 2);
+  const axisMaximum = Math.max(step, Math.ceil(maximum / step) * step);
+  const x = index => left + index / (count - 1) * (right - left);
+  const y = value => bottom - value / axisMaximum * (bottom - top);
+  const colors = ['#3478bd', '#cf4e4e'];
   const svg = [
-    '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="360" viewBox="0 0 1080 360" role="img" aria-labelledby="title description">',
-    '<title id="title">Judge-callback p95 latency by comparison pair</title>',
-    '<desc id="description">Each pair shows PostgreSQL row locks on the left and Redis atomic counters on the right. Dashed lines mark medians of the ten run-level p95 values: PostgreSQL ' + medians[0].toFixed(2) + ' ms and Redis ' + medians[1].toFixed(2) + ' ms.</desc>',
-    '<rect width="1080" height="360" fill="#ffffff"/>',
-    '<defs><pattern id="redis-pattern" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#b45309"/><path d="M-1 1 L1 -1 M0 6 L6 0 M5 7 L7 5" stroke="#ffffff" stroke-width="1"/></pattern></defs>',
-    '<g font-family="Arial, sans-serif" font-size="12" fill="#172033">',
-    '<text x="76" y="25" font-size="18" font-weight="700">Judge-callback p95 by comparison pair</text>',
-    '<rect x="76" y="42" width="16" height="12" fill="#2556a8"/><text x="100" y="53">PostgreSQL row locks · left bar</text>',
-    '<rect x="370" y="42" width="16" height="12" fill="url(#redis-pattern)"/><text x="394" y="53">Redis atomic counters · right bar</text>',
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title description">`,
+    '<title id="title">Callback latency trend</title>',
+    `<desc id="description">Two smooth curves connect non-overlapping ${windowSize}-callback block means. All ${count} measured callbacks per implementation contribute. The curves interpolate between block means for presentation. The implementations ran separately.</desc>`,
+    `<rect width="${width}" height="${height}" fill="#ffffff"/>`,
+    '<g font-family="Arial, sans-serif" fill="#263344">',
+    '<text x="78" y="34" font-size="22" font-weight="700">Callback latency trend</text>',
+    `<text x="78" y="59" font-size="14" fill="#59697c">${count.toLocaleString('en-US')} callbacks per implementation · mean of each ${windowSize} consecutive callbacks · ${series[0].points.length} points per curve</text>`,
   ];
-  for (let value = 0; value <= maximum; value += 50) {
-    svg.push('<line x1="' + left + '" y1="' + y(value) + '" x2="' + (left + plotWidth) + '" y2="' + y(value) + '" stroke="#dde2e8"/>');
-    svg.push('<text x="65" y="' + (y(value) + 4) + '" text-anchor="end">' + value + '</text>');
-  }
-  pairs.forEach((pair, index) => {
-    const center = left + groupWidth * (index + 0.5);
-    for (const [offset, value, fill, label] of [
-      [-barWidth - 2, postgres[index], '#2556a8', 'PostgreSQL'],
-      [2, redis[index], 'url(#redis-pattern)', 'Redis'],
-    ]) {
-      svg.push('<rect x="' + (center + offset) + '" y="' + y(value) + '" width="' + barWidth + '" height="' + (bottom - y(value)) + '" fill="' + fill + '"><title>Pair ' + pair.number + ', ' + label + ': ' + value.toFixed(2) + ' ms</title></rect>');
-    }
-    svg.push('<text x="' + center + '" y="323" text-anchor="middle">' + pair.number + '</text>');
+  ['postgres', 'redis'].forEach((variant, index) => {
+    const legendX = left + index * 280;
+    svg.push(`<line x1="${legendX}" y1="87" x2="${legendX + 28}" y2="87" stroke="${colors[index]}" stroke-width="3"/>`);
+    svg.push(`<text x="${legendX + 38}" y="92" font-size="14">${labels[variant]}</text>`);
   });
-  for (const [index, label, color] of [[0, 'PostgreSQL', '#2556a8'], [1, 'Redis', '#b45309']]) {
-    const height = y(medians[index]);
-    svg.push('<line x1="' + left + '" y1="' + height + '" x2="847" y2="' + height + '" stroke="' + color + '" stroke-width="2" stroke-dasharray="7 4"/>');
-    svg.push('<text x="857" y="' + (height + 4) + '" font-weight="700">' + label + ' median ' + medians[index].toFixed(2) + ' ms</text>');
+  for (let value = 0; value <= axisMaximum; value += step) {
+    const vertical = y(value).toFixed(2);
+    svg.push(`<line x1="${left}" y1="${vertical}" x2="${right}" y2="${vertical}" stroke="#e1e6ed"/>`);
+    svg.push(`<text x="${left - 14}" y="${Number(vertical) + 5}" text-anchor="end" font-size="13" fill="#59697c">${value}</text>`);
   }
-  svg.push('<text x="456" y="348" text-anchor="middle">Comparison pair</text>');
-  svg.push('<text x="20" y="185" transform="rotate(-90 20 185)" text-anchor="middle">p95 latency (ms)</text>');
+  const tickIndices = [0, ...Array.from({ length: 5 }, (_, index) => Math.round((index + 1) * count / 5) - 1)];
+  for (const index of tickIndices) {
+    const horizontal = x(index).toFixed(2);
+    svg.push(`<line x1="${horizontal}" y1="${bottom}" x2="${horizontal}" y2="${bottom + 7}" stroke="#8995a5"/>`);
+    svg.push(`<text x="${horizontal}" y="${bottom + 27}" text-anchor="middle" font-size="13" fill="#59697c">${(index + 1).toLocaleString('en-US')}</text>`);
+  }
+  series.forEach((value, index) => {
+    const points = value.points.map(point => ({ x: x(point.index), y: y(point.meanMs) }));
+    const commands = [`M${points[0].x.toFixed(2)},${points[0].y.toFixed(2)}`];
+    for (let point = 1; point < points.length; point++) {
+      const previous = points[point - 1];
+      const current = points[point];
+      const middle = ((previous.x + current.x) / 2).toFixed(2);
+      // Keep control heights at the endpoints so each curve segment stays within its block means.
+      commands.push(`C${middle},${previous.y.toFixed(2)} ${middle},${current.y.toFixed(2)} ${current.x.toFixed(2)},${current.y.toFixed(2)}`);
+    }
+    svg.push(`<path data-series="${index === 0 ? 'postgres' : 'redis'}" data-sample-count="${count}" data-point-count="${points.length}" data-window-size="${windowSize}" d="${commands.join(' ')}" fill="none" stroke="${colors[index]}" stroke-width="2.5" stroke-linecap="round"/>`);
+  });
+  svg.push('<text x="23" y="250" transform="rotate(-90 23 250)" text-anchor="middle" font-size="14">Mean callback latency (ms)</text>');
+  svg.push('<text x="623" y="443" text-anchor="middle" font-size="14">Callback sample index (submission order, then testcase)</text>');
+  svg.push(`<text x="623" y="471" text-anchor="middle" font-size="12" fill="#59697c">Curves connect ${windowSize}-callback means. Separate runs aligned by sample index.</text>`);
   svg.push('</g></svg>\n');
   return svg.join('\n');
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const summary = JSON.parse(await readFile(join(evidenceRoot, callbackSummaryPath), 'utf8'));
-  await writeFile(join(evidenceRoot, 'chart-callback-p95.svg'), renderChart(summary));
-  console.log('Generated evidence/chart-callback-p95.svg from archived callback summary.');
+export function renderConsole(log, label) {
+  const lines = log.replace(/\x1b\[[0-9;]*m/g, '').split(/\r?\n/).filter(line => !line.startsWith('CALLBACK_BATCH '));
+  while (lines.length && !lines[0].trim()) lines.shift();
+  while (lines.length && !lines.at(-1).trim()) lines.pop();
+  const width = Math.max(1100, ...lines.map(line => 60 + line.length * 8.5));
+  const height = 110 + lines.length * 22;
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escape(label)} k6 summary rendered from archived log">`,
+    `<rect width="${width}" height="${height}" fill="#111923"/>`,
+    '<g font-family="monospace" font-size="14" fill="#e3eaf2" xml:space="preserve">',
+    `<text x="26" y="32" font-size="18" font-weight="700">${escape(label)}</text>`,
+    '<text x="26" y="56" fill="#a4b7ce">Measured-run k6 console output · rendered from archived k6.txt</text>',
+    ...lines.map((line, index) => `<text x="26" y="${88 + index * 22}">${escape(line)}</text>`),
+    '</g></svg>\n',
+  ].join('\n');
 }
+
+export async function generateImages() {
+  const inventory = JSON.parse(await readFile(join(evidenceRoot, 'manifest.json'), 'utf8'));
+  const directory = join(evidenceRoot, inventory.callback.directory);
+  const samples = await Promise.all(['postgres', 'redis'].map(async variant => JSON.parse(await readFile(join(directory, `pair-01/${variant}/measure/samples.json`), 'utf8'))));
+  await writeFile(join(directory, 'chart-callback-latency.svg'), renderLatencyChart(...samples));
+  for (const variant of ['postgres', 'redis']) {
+    await writeFile(join(directory, `${variant}-console.svg`), renderConsole(await readFile(join(directory, `pair-01/${variant}/measure/k6.txt`), 'utf8'), labels[variant]));
+  }
+  console.log(`Generated callback chart and console images from ${inventory.callback.directory}`);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await generateImages();

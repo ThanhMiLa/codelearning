@@ -1,0 +1,51 @@
+{
+  "valid": true,
+  "pair": 1,
+  "implementation": "postgres",
+  "label": "PostgreSQL row locks",
+  "conditions": {
+    "measuredSubmissions": 500,
+    "warmupSubmissions": 1,
+    "callbacksPerSubmission": 20,
+    "vus": 1,
+    "concurrentCallbacks": 20,
+    "pauseBetweenMeasuredBatchesSeconds": 0,
+    "warmupReplenishmentSeconds": 0,
+    "ipQuotaPerMinute": 1000000,
+    "rateLimitCheckRetained": true,
+    "profile": "prod",
+    "backendSourceHash": "171e46df82621e35dc56e2415ab78c6e5226c3bbbdfd1c47ab24d1c301965ef8",
+    "sourceHashes": {
+      "schema.sql": "8e58a90b59d2b53a733146a2376e1d0e847282664c5494814577bddab03f53d3",
+      "indexes.sql": "f6aa4a06d9e9fed3874ce9e94d91e5305beaa8af7eee5ce3132e578868d6f612",
+      "compatibility.sql": "714b1e54198218ea05828425c91baef43080338f0f04564814ec4c9f06156551",
+      "seed.sql": "afecfb292402aebc8a6babd6ef533bbea2f3c869446d6410b41c16e99ebf521d",
+      "verify.sql": "cec8b5e26a077a25f26abad13e19b9b86bec09cd76150d59bdefdbf1fa48e5e1",
+      "postgres-baseline.patch": "59d2f079c0798c92385e43539f728b4738445ebce413a000ed2f4841de4e8dd1",
+      "callback.ts": "fc4ab732b2f3b744f9cadd9090a2726bad5214ed5b443c9e360efdf35262f9d4",
+      "security-probe.ts": "e6cc372ebd3dd9599c3fec3866539cd3c8bab5f0ab915888da76e6d6a0df485b",
+      "compose.yml": "46645e41a86cd2fca35ae5d3a515b823de8f9b5588b18ce553d380874aaf3f37",
+      "run.mjs": "f7ee2c270055874b8070edd429da34bf42c068d7b6f31c1f55b282bc8ef8293a",
+      "report.mjs": "8ed2dd2954c889777e1ff9bfde126af869ec45b267ec7a98fb61b9456e564157",
+      "quota.mjs": "8a2ef786669a375e615d0c87a0f75259f9e59a3f56278dab40f7cb1039aa2fee",
+      "chart.mjs": "44afe40e807381bfa88f783a9efa0bd3621ded47a84c314b2945fc1b6fe4fd95",
+      "evidence.mjs": "f14308228470407928b2b05346a7900e226528a3c95585dfb40c803abf5bb501",
+      "RateLimitBenchmarkTest.java": "e4b7be31ff70e954b7287931cedcf17c2eeda513540b37bad3fece49361b29a5",
+      "RateLimitService.benchmark.java": "310641732fcc28465bb726ae0fd330ff75e47ba932d52b4a65a6555a772ab6df"
+    },
+    "imageIds": {
+      "runtime": "sha256:63bb4b7fbcbd598e58fdbbb9fb11691391a4b5d43d5acd09f07e69c8fba2dbeb",
+      "postgres": "sha256:71239bb2f0d8d4cac52dbcf04d6cab45ed1939fbd1fdc69778e55004dac0cdb6",
+      "redis": "sha256:bbce1773ddd486b4dd950e26333908b03d53ca6aad358cff728292fed58846a2"
+    }
+  },
+  "latency": {
+    "max": 248.158,
+    "p(90)": 38.518800000000006,
+    "p(95)": 45.995299999999986,
+    "avg": 22.23930799999992,
+    "min": 3.003,
+    "med": 18.9475
+  },
+  "finishedAt": "2026-11-27T09:31:25.663Z"
+}

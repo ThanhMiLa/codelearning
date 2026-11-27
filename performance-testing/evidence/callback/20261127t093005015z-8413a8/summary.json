@@ -1,0 +1,12 @@
+{
+  "metric": "http_req_duration",
+  "aggregation": "p95 of all measured callbacks in one run per implementation",
+  "callbacksPerImplementation": 10000,
+  "order": [
+    "postgres",
+    "redis"
+  ],
+  "postgresP95Ms": 45.995299999999986,
+  "redisP95Ms": 21.146549999999994,
+  "reductionPercent": 54.024541637949966
+}

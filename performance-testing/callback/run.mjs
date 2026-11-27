@@ -1,19 +1,18 @@
 import assert from 'node:assert/strict';
-import { createHash, randomBytes, randomInt } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
 import { cp, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { parseArgs } from 'node:util';
-import { labels, renderReadme, summarizePairs, validateRun } from './report.mjs';
-import { metric } from '../e2e/report.mjs';
+import { labels, renderReadme, summarizeRuns, readSamples, validateRun, metric } from './report.mjs';
 import { benchmarkQuotaSource } from './quota.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const suite = resolve(here, '..');
 const repository = resolve(suite, '..');
-const images = { maven: 'maven:3.9.6-eclipse-temurin-21-alpine', runtime: 'eclipse-temurin:21-jre-alpine', postgres: 'postgres:15-alpine', redis: 'redis:7-alpine', k6: 'grafana/k6:2.0.0' };
+const images = { maven: 'maven:3.9.6-eclipse-temurin-21-alpine', runtime: 'eclipse-temurin:21-jdk', postgres: 'postgres:15-alpine', redis: 'redis:7-alpine', k6: 'grafana/k6:2.0.0' };
 const cache = 'codelearning-k6-maven-cache';
 const portable = value => value.replaceAll('\\', '/');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -69,36 +68,76 @@ async function initialize(root, settings) {
   await mkdir(snapshot, { recursive: true });
   const imageIds = {};
   for (const [name, image] of Object.entries(images)) {
+    if (settings.localTools && ['maven', 'k6'].includes(name)) continue;
     const inspect = await command('docker', ['image', 'inspect', image, '--format', '{{.Id}}'], { allowFailure: true });
     if (inspect.code !== 0) await command('docker', ['pull', image]);
     imageIds[name] = (await command('docker', ['image', 'inspect', image, '--format', '{{.Id}}'])).output.trim();
+  }
+  const tools = settings.localTools ? { k6: (await command('k6', ['version'])).output.trim(), java: (await command('java', ['-version'])).output.trim(), maven: (await command('mvn', ['-version'])).output.trim() } : {};
+  if (settings.localTools) {
+    assert.match(tools.k6, /k6 v2\.0\.0\b/);
+    assert.match(tools.java, /version "21\./);
   }
   for (const name of ['src', '.mvn', 'pom.xml', 'lombok.config']) await cp(join(repository, 'backend', name), join(snapshot, name), { recursive: true });
   const backendSourceHash = await normalizeTree(snapshot);
   const reproduction = join(root, 'reproduction');
   await mkdir(reproduction);
-  const sources = { 'schema.sql': join(repository, 'database/schema-only.sql'), 'indexes.sql': join(here, 'fixture-schema.sql'), 'compatibility.sql': join(suite, 'e2e/constraints.sql'), 'seed.sql': join(here, 'seed.sql'), 'verify.sql': join(here, 'verify.sql'), 'postgres-baseline.patch': join(here, 'old.patch'), 'callback.ts': join(here, 'callback.ts'), 'security-probe.ts': join(here, 'security-probe.ts'), 'compose.yml': join(here, 'compose.yml'), 'capture-console.ps1': join(here, 'capture-console.ps1'), 'run.mjs': fileURLToPath(import.meta.url), 'report.mjs': join(here, 'report.mjs'), 'quota.mjs': join(here, 'quota.mjs'), 'RateLimitBenchmarkTest.java': join(here, 'java-tests/RateLimitBenchmarkTest.java') };
+  const sources = {
+    'schema.sql': join(repository, 'database/schema-only.sql'),
+    'indexes.sql': join(here, 'fixture-schema.sql'),
+    'compatibility.sql': join(here, 'compatibility.sql'),
+    'seed.sql': join(here, 'seed.sql'),
+    'verify.sql': join(here, 'verify.sql'),
+    'postgres-baseline.patch': join(here, 'old.patch'),
+    'callback.ts': join(here, 'callback.ts'),
+    'security-probe.ts': join(here, 'security-probe.ts'),
+    'compose.yml': join(here, 'compose.yml'),
+    'run.mjs': fileURLToPath(import.meta.url),
+    'report.mjs': join(here, 'report.mjs'),
+    'quota.mjs': join(here, 'quota.mjs'),
+    'chart.mjs': join(suite, 'tools/chart.mjs'),
+    'evidence.mjs': join(suite, 'tools/evidence.mjs'),
+    'RateLimitBenchmarkTest.java': join(here, 'java-tests/RateLimitBenchmarkTest.java'),
+  };
   const sourceHashes = {};
   for (const [name, source] of Object.entries(sources)) {
     const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
-    await writeFile(join(reproduction, name), text);
-    sourceHashes[name] = sha256(text);
+    await writeFile(join(reproduction, name), name === 'compose.yml' && settings.localTools ? text.replace('  backend:\n', '  backend:\n    ports: ["127.0.0.1::8080"]\n') : text);
+    sourceHashes[name] = sha256(await readFile(join(reproduction, name)));
   }
-  if (settings.unthrottled) {
+  {
     const original = await readFile(join(snapshot, 'src/main/java/com/thanhmila/codelearning/service/auth/RateLimitService.java'), 'utf8');
     const benchmark = benchmarkQuotaSource(original);
     await writeFile(join(reproduction, 'RateLimitService.benchmark.java'), benchmark);
     sourceHashes['RateLimitService.benchmark.java'] = sha256(benchmark);
   }
-  const firsts = Array.from({ length: settings.pairs }, (_, index) => index < Math.ceil(settings.pairs / 2) ? 'postgres' : 'redis');
-  for (let index = firsts.length - 1; index > 0; index--) {
-    const other = randomInt(index + 1); [firsts[index], firsts[other]] = [firsts[other], firsts[index]];
-  }
-  const plan = firsts.map((first, index) => ({ number: index + 1, order: [first, first === 'postgres' ? 'redis' : 'postgres'] }));
+  const order = settings.reverse ? ['redis', 'postgres'] : ['postgres', 'redis'];
+  const plan = [{ number: 1, order }];
   const dockerInfo = JSON.parse((await command('docker', ['info', '--format', '{"os":"{{.OSType}}","architecture":"{{.Architecture}}","cpus":{{.NCPU}},"memoryBytes":{{.MemTotal}},"cgroup":"{{.CgroupVersion}}","version":"{{.ServerVersion}}"}'])).output);
   assert.equal(dockerInfo.os, 'linux');
-  const conditions = { measuredSubmissions: settings.smoke ? (settings.unthrottled ? 6 : 2) : 50, warmupSubmissions: 1, callbacksPerSubmission: 20, vus: 1, concurrentCallbacks: 20, pauseBetweenMeasuredBatchesSeconds: settings.unthrottled ? 0 : 13, warmupReplenishmentSeconds: settings.unthrottled ? 0 : 15, ipQuotaPerMinute: settings.unthrottled ? 1000000 : 100, rateLimitCheckRetained: true, profile: 'prod', backendSourceHash, sourceHashes, imageIds };
-  const manifest = { schemaVersion: 1, runId: root.split(/[\\/]/).at(-1), startedAt: new Date().toISOString(), settings, conditions, plan, dockerInfo, images, imageIds, gitRevision: (await command('git', ['rev-parse', 'HEAD'], { cwd: repository })).output.trim(), labels, runtimeImages: {} };
+  const conditions = {
+    measuredSubmissions: settings.smoke ? 2 : 500,
+    warmupSubmissions: 1,
+    callbacksPerSubmission: 20,
+    vus: 1,
+    concurrentCallbacks: 20,
+    pauseBetweenMeasuredBatchesSeconds: 0,
+    warmupReplenishmentSeconds: 0,
+    ipQuotaPerMinute: 1000000,
+    rateLimitCheckRetained: true,
+    profile: 'prod',
+    backendSourceHash, sourceHashes, imageIds,
+  };
+  const manifest = {
+    schemaVersion: 2,
+    metric: 'http_req_duration',
+    aggregation: 'p95 of all measured callback durations per implementation',
+    runId: root.split(/[\\/]/).at(-1),
+    startedAt: new Date().toISOString(),
+    gitRevision: (await command('git', ['rev-parse', 'HEAD'], { cwd: repository })).output.trim(),
+    tools, settings, conditions, plan, dockerInfo, images, imageIds, labels,
+    runtimeImages: {},
+  };
   await save(join(root, 'manifest.json'), manifest);
   await command('docker', ['volume', 'create', '--label', 'codelearning.purpose=k6-maven-cache', cache]);
   const seed = await command('docker', ['image', 'inspect', 'codelearning-backend-build-checks'], { allowFailure: true });
@@ -118,12 +157,33 @@ async function initialize(root, settings) {
       assert.ok(baselineService.includes('.findByIdWithLock(') && baselineService.includes('counts.processedTestcases()'), 'PostgreSQL lock/count baseline patch was not applied');
     }
     const builder = `codelearning-callback-build-${variant}-${manifest.runId}`;
-    const buildScript = settings.unthrottled
-      ? 'cp -a /snapshot/. /work/ && mkdir -p src/test/java/com/thanhmila/codelearning/benchmark && cp /benchmark/RateLimitBenchmarkTest.java src/test/java/com/thanhmila/codelearning/benchmark/RateLimitBenchmarkTest.java && mvn -B -q -Dtest=RateLimitBenchmarkTest -Dbenchmark.expected-ip-capacity=100 test && cp target/surefire-reports/TEST-com.thanhmila.codelearning.benchmark.RateLimitBenchmarkTest.xml /output/quota-default-tests.xml && cp /benchmark/RateLimitService.benchmark.java src/main/java/com/thanhmila/codelearning/service/auth/RateLimitService.java && mvn -B -q -Dtest=RateLimitBenchmarkTest -Dbenchmark.expected-ip-capacity=1000000 package && cp target/surefire-reports/TEST-com.thanhmila.codelearning.benchmark.RateLimitBenchmarkTest.xml /output/quota-benchmark-tests.xml && cp target/codelearning-*.jar /output/app.jar'
-      : 'cp -a /snapshot/. /work/ && mvn -B -q -Dmaven.test.skip=true package && cp target/codelearning-*.jar /output/app.jar';
-    try {
-      await command('docker', ['run', '--rm', '--name', builder, '--label', 'codelearning.purpose=callback-build', '-v', `${portable(source)}:/snapshot:ro`, '-v', `${portable(runtime)}:/output`, '-v', `${portable(reproduction)}:/benchmark:ro`, '-v', `${cache}:/root/.m2`, '-w', '/work', '--entrypoint', 'sh', images.maven, '-c', buildScript], { log: join(folder, 'build.log') });
-    } finally { await command('docker', ['rm', '-f', builder], { allowFailure: true }); }
+    if (settings.localTools) {
+      const testFolder = join(source, 'src/test/java/com/thanhmila/codelearning/benchmark');
+      await mkdir(testFolder, { recursive: true });
+      await cp(join(reproduction, 'RateLimitBenchmarkTest.java'), join(testFolder, 'RateLimitBenchmarkTest.java'));
+      for (const [capacity, reportName] of [[100, 'quota-default-tests.xml'], [1000000, 'quota-benchmark-tests.xml']]) {
+        if (capacity === 1000000) await cp(join(reproduction, 'RateLimitService.benchmark.java'), join(source, 'src/main/java/com/thanhmila/codelearning/service/auth/RateLimitService.java'));
+        await command('mvn', ['-B', '-q', '-Dtest=RateLimitBenchmarkTest', `-Dbenchmark.expected-ip-capacity=${capacity}`, 'package'], { cwd: source, log: join(folder, `build-${capacity}.log`) });
+        await cp(join(source, 'target/surefire-reports/TEST-com.thanhmila.codelearning.benchmark.RateLimitBenchmarkTest.xml'), join(runtime, reportName));
+      }
+      const jar = (await readdir(join(source, 'target'))).find(name => name.endsWith('.jar'));
+      await cp(join(source, 'target', jar), join(runtime, 'app.jar'));
+    } else {
+      const buildScript = [
+        'cp -a /snapshot/. /work/',
+        'mkdir -p src/test/java/com/thanhmila/codelearning/benchmark',
+        'cp /benchmark/RateLimitBenchmarkTest.java src/test/java/com/thanhmila/codelearning/benchmark/RateLimitBenchmarkTest.java',
+        'mvn -B -q -Dtest=RateLimitBenchmarkTest -Dbenchmark.expected-ip-capacity=100 test',
+        'cp target/surefire-reports/TEST-com.thanhmila.codelearning.benchmark.RateLimitBenchmarkTest.xml /output/quota-default-tests.xml',
+        'cp /benchmark/RateLimitService.benchmark.java src/main/java/com/thanhmila/codelearning/service/auth/RateLimitService.java',
+        'mvn -B -q -Dtest=RateLimitBenchmarkTest -Dbenchmark.expected-ip-capacity=1000000 package',
+        'cp target/surefire-reports/TEST-com.thanhmila.codelearning.benchmark.RateLimitBenchmarkTest.xml /output/quota-benchmark-tests.xml',
+        'cp target/codelearning-*.jar /output/app.jar',
+      ].join(' && ');
+      try {
+        await command('docker', ['run', '--rm', '--name', builder, '-v', `${portable(source)}:/snapshot:ro`, '-v', `${portable(runtime)}:/output`, '-v', `${portable(reproduction)}:/benchmark:ro`, '-v', `${cache}:/root/.m2`, '-w', '/work', '--entrypoint', 'sh', images.maven, '-c', buildScript], { log: join(folder, 'build.log') });
+      } finally { await command('docker', ['rm', '-f', builder], { allowFailure: true }); }
+    }
     assert.ok((await stat(join(runtime, 'app.jar'))).size > 0);
     await writeFile(join(runtime, 'Dockerfile'), `FROM ${images.runtime}\nWORKDIR /app\nCOPY app.jar app.jar\nENTRYPOINT ["java","-jar","app.jar","--spring.profiles.active=prod"]\n`);
     const tag = `codelearning-callback-${variant}:${manifest.runId}`;
@@ -167,21 +227,27 @@ async function runVariant(root, manifest, pair, variant) {
   assert.match(project, /^codelearning-callback-[a-z0-9-]+-p\d+-(postgres|redis)$/);
   const composeArguments = ['compose', '-f', join(reproduction, 'compose.yml'), '--env-file', envFile, '-p', project];
   const compose = (args, options) => command('docker', [...composeArguments, ...args], options);
-  const db = async input => (await compose(['exec', '-T', 'db', 'psql', '-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'callback_bench'], { input })).output.trim();
+  const db = async input => (await compose(['exec', '-T', 'db', 'psql', '-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-v', `measured_submissions=${manifest.conditions.measuredSubmissions}`, '-U', 'postgres', '-d', 'callback_bench'], { input })).output.trim();
   let valid = false;
   try {
-    console.log(`Pair ${pair.number}/${manifest.settings.pairs}: starting ${labels[variant]}`);
+    console.log(`Pair ${pair.number}/${manifest.plan.length}: starting ${labels[variant]}`);
     await save(join(root, 'progress.json'), { pair: pair.number, variant, stage: 'startup', updatedAt: new Date().toISOString() });
     await compose(['up', '-d', '--wait', '--wait-timeout', '180', 'db', 'redis'], { log: join(folder, 'startup.log') });
     await db(await readFile(join(reproduction, 'compatibility.sql'), 'utf8'));
     await db(await readFile(join(reproduction, 'seed.sql'), 'utf8'));
     await compose(['up', '-d', '--wait', '--wait-timeout', '240', 'backend'], { log: join(folder, 'backend-startup.log') });
-    if (manifest.settings.unthrottled) {
+    {
       const securityFolder = join(folder, 'security');
       await mkdir(securityFolder, { recursive: true });
       variables.BENCH_PHASE_RESULTS = portable(securityFolder);
       await writeEnvironment();
-      await compose(['run', '--rm', '--no-deps', 'k6', 'run', '--quiet', '--no-color', '--no-usage-report', '--log-format', 'raw', '--summary-export', '/results/k6.json', '/scripts/security-probe.ts'], { log: join(securityFolder, 'k6.txt') });
+      if (manifest.settings.localTools) {
+        const address = (await compose(['port', 'backend', '8080'])).output.trim();
+        await save(join(folder, 'local-k6.json'), { baseUrl: `http://${address}/codelearning`, webhookSecret: credentials.webhook });
+        await command('k6', ['run', '--quiet', '--no-color', '--no-usage-report', '--log-format', 'raw', '--env', 'BENCH_CONFIG_FILE=' + join(folder, 'local-k6.json'), '--summary-export', join(securityFolder, 'k6.json'), join(reproduction, 'security-probe.ts')], { log: join(securityFolder, 'k6.txt') });
+      } else {
+        await compose(['run', '--rm', '--no-deps', 'k6', 'run', '--quiet', '--no-color', '--no-usage-report', '--log-format', 'raw', '--summary-export', '/results/k6.json', '/scripts/security-probe.ts'], { log: join(securityFolder, 'k6.txt') });
+      }
       const security = await json(join(securityFolder, 'k6.json'));
       assert.equal(metric(security, 'checks').value, 1);
       assert.equal(metric(security, 'http_req_failed').value, 0);
@@ -190,45 +256,39 @@ async function runVariant(root, manifest, pair, variant) {
       await writeFile(join(securityFolder, 'verify.txt'), `measured_complete|warmup_complete|problem_accepted = ${counts}\n`);
       console.log(`Webhook security probe passed: invalid secret rejected; no database mutation.`);
     }
+    if (manifest.settings.localTools) {
+      const address = (await compose(['port', 'backend', '8080'])).output.trim();
+      await save(join(folder, 'local-k6.json'), { baseUrl: `http://${address}/codelearning`, webhookSecret: credentials.webhook });
+    }
     for (const phase of ['warmup', 'measure']) {
-      if (interrupted) throw new Error('Campaign interrupted');
+      if (interrupted) throw new Error('Benchmark interrupted');
       const phaseFolder = join(folder, phase);
       await mkdir(phaseFolder, { recursive: true });
       variables.BENCH_PHASE_RESULTS = portable(phaseFolder);
       await writeEnvironment();
-      const argumentsList = [...composeArguments, 'run', '--rm', '--no-deps', '-e', `PHASE=${phase}`, '-e', `MEASURED_SUBMISSIONS=${manifest.conditions.measuredSubmissions}`, '-e', `PAUSE_SECONDS=${manifest.conditions.pauseBetweenMeasuredBatchesSeconds}`, 'k6', 'run', '--quiet', '--no-color', '--no-usage-report', '--log-format', 'raw', '--summary-export', '/results/k6.json', '/scripts/callback.ts'];
-      await save(join(root, 'progress.json'), { pair: pair.number, variant, stage: phase, updatedAt: new Date().toISOString() });
-      console.log(`Pair ${pair.number}: ${labels[variant]} ${phase}...`);
-      let execution;
-      if (phase === 'measure' && manifest.settings.screenshots) {
-        const configuration = join(phaseFolder, 'console-command.json');
-        await save(configuration, { pair: pair.number, label: labels[variant], arguments: argumentsList, logPath: join(phaseFolder, 'k6.txt'), screenshotPath: join(phaseFolder, 'console.png'), captureMetadataPath: join(phaseFolder, 'capture.json') });
-        let lastReported = 0;
-        const timer = setInterval(async () => {
-          try {
-            const text = await readFile(join(phaseFolder, 'k6.txt'), 'utf8');
-            const records = [...text.matchAll(/CALLBACK_BATCH (\{[^\r\n]+\})/g)];
-            const latest = records.at(-1);
-            if (latest) {
-              const status = JSON.parse(latest[1]);
-              if (status.submission !== lastReported) { lastReported = status.submission; console.log(`Pair ${pair.number} ${variant}: ${status.submission}/${status.expected} batches completed (${status.passed}/20 checks in latest batch).`); }
-            }
-          } catch { /* The first batch or log file may not exist yet. */ }
-        }, 30000);
-        try {
-          execution = await command('powershell.exe', ['-NoLogo', '-NoProfile', '-File', join(reproduction, 'capture-console.ps1'), '-CommandFile', configuration], { allowFailure: true });
-        } finally { clearInterval(timer); }
-      } else execution = await command('docker', argumentsList, { log: join(phaseFolder, 'k6.txt'), allowFailure: true });
-      assert.equal(execution.code, 0, `k6/capture failed: ${execution.output.slice(-1800)}`);
+      const environment = ['PHASE=' + phase, `MEASURED_SUBMISSIONS=${manifest.conditions.measuredSubmissions}`, 'PAUSE_SECONDS=0'];
+      let program = 'docker';
+      let args = [...composeArguments, 'run', '--rm', '--no-deps', ...environment.flatMap(value => ['-e', value]), 'k6', 'run', '--quiet', '--no-color', '--no-usage-report', '--log-format', 'raw', '--summary-export', '/results/k6.json', '/scripts/callback.ts'];
+      if (manifest.settings.localTools) {
+        program = 'k6';
+        args = ['run', '--quiet', '--no-color', '--no-usage-report', '--log-format', 'raw', ...[...environment, 'BENCH_CONFIG_FILE=' + join(folder, 'local-k6.json')].flatMap(value => ['--env', value]), '--summary-export', join(phaseFolder, 'k6.json'), join(reproduction, 'callback.ts')];
+      }
+      await save(join(root, 'progress.json'), { implementation: variant, stage: phase, updatedAt: new Date().toISOString() });
+      console.log(`${labels[variant]} ${phase}...`);
+      const execution = await command(program, args, { log: join(phaseFolder, 'k6.txt'), allowFailure: true });
+      assert.equal(execution.code, 0, `k6 failed; inspect ${join(phaseFolder, 'k6.txt')}`);
       const summary = await json(join(phaseFolder, 'k6.json'));
+      const samples = readSamples(await readFile(join(phaseFolder, 'k6.txt'), 'utf8'), phase);
       const counts = await db(await readFile(join(reproduction, 'verify.sql'), 'utf8'));
       await writeFile(join(phaseFolder, 'verify.txt'), `measured_complete|warmup_complete|problem_accepted = ${counts}\n`);
+      await save(join(phaseFolder, 'samples.json'), samples);
       if (phase === 'warmup') {
-        assert.equal(metric(summary, 'http_reqs').count, 20); assert.equal(metric(summary, 'checks').value, 1); assert.equal(metric(summary, 'http_req_failed').value, 0); assert.equal(counts, '0|1|1');
-        const seconds = manifest.conditions.warmupReplenishmentSeconds;
-        console.log(`Warm-up validated${seconds ? `; replenishing IP limit for ${seconds} seconds` : ''}.`);
-        if (seconds) await pause(seconds * 1000);
-      } else validateRun(summary, counts, manifest.conditions.measuredSubmissions);
+        assert.equal(metric(summary, 'http_reqs').count, 20);
+        assert.equal(metric(summary, 'checks').value, 1);
+        assert.equal(metric(summary, 'http_req_failed').value, 0);
+        assert.equal(samples.length, 1);
+        assert.equal(counts, '0|1|1');
+      } else validateRun(summary, counts, manifest.conditions.measuredSubmissions, samples);
     }
     const latency = metric(await json(join(folder, 'measure/k6.json')), 'http_req_duration');
     const result = { valid: true, pair: pair.number, implementation: variant, label: labels[variant], conditions: manifest.conditions, latency, finishedAt: new Date().toISOString() };
@@ -248,69 +308,73 @@ async function runVariant(root, manifest, pair, variant) {
 }
 
 async function publish(root, manifest, summary) {
-  const relative = `evidence/callback-campaigns/${manifest.runId}`;
-  const destination = join(suite, relative);
+  const directory = `callback/${manifest.runId}`;
+  const destination = join(suite, 'evidence', directory);
   await mkdir(destination, { recursive: true });
   const files = [];
-  async function retain(from, to) {
-    const bytes = await readFile(join(root, from));
-    await mkdir(dirname(join(destination, to)), { recursive: true });
-    await writeFile(join(destination, to), bytes);
-    files.push({ path: to, bytes: bytes.length, sha256: sha256(bytes) });
+  async function retain(path) {
+    const bytes = await readFile(join(root, path));
+    await mkdir(dirname(join(destination, path)), { recursive: true });
+    await writeFile(join(destination, path), bytes);
+    files.push({ path, bytes: bytes.length, sha256: sha256(bytes) });
   }
-  for (const pair of manifest.plan) for (const variant of ['postgres', 'redis']) {
-    const folder = `pair-${String(pair.number).padStart(2, '0')}/${variant}`;
-    await retain(`${folder}/result.json`, `${folder}/result.json`);
-    if (manifest.settings.unthrottled) for (const name of ['k6.json', 'k6.txt', 'verify.txt']) await retain(`${folder}/security/${name}`, `${folder}/security/${name}`);
-    for (const phase of ['warmup', 'measure']) {
-      for (const name of ['k6.json', 'k6.txt', 'verify.txt']) await retain(`${folder}/${phase}/${name}`, `${folder}/${phase}/${name}`);
-      if (phase === 'measure' && manifest.settings.screenshots) for (const name of ['console.png', 'capture.json']) await retain(`${folder}/${phase}/${name}`, `${folder}/${phase}/${name}`);
+  for (const variant of ['postgres', 'redis']) {
+    const folder = `pair-01/${variant}`;
+    await retain(`${folder}/result.json`);
+    for (const phase of ['security', 'warmup', 'measure']) {
+      for (const name of ['k6.json', 'k6.txt', 'verify.txt']) await retain(`${folder}/${phase}/${name}`);
+      if (phase !== 'security') await retain(`${folder}/${phase}/samples.json`);
+    }
+    for (const name of ['quota-default-tests.xml', 'quota-benchmark-tests.xml']) {
+      const target = `quota-tests/${variant}/${name}`;
+      await mkdir(dirname(join(root, target)), { recursive: true });
+      await cp(join(root, 'build', variant, 'runtime', name), join(root, target));
+      await retain(target);
     }
   }
-  if (manifest.settings.unthrottled) for (const variant of ['postgres', 'redis']) for (const name of ['quota-default-tests.xml', 'quota-benchmark-tests.xml']) await retain(`build/${variant}/runtime/${name}`, `quota-tests/${variant}/${name}`);
-  for (const name of await readdir(join(root, 'reproduction'))) await retain(`reproduction/${name}`, `reproduction/${name}`);
-  await retain('summary.json', 'summary.json');
-  await writeFile(join(root, 'BENCHMARK.md'), renderReadme(summary, '.', manifest.conditions));
-  await retain('BENCHMARK.md', 'BENCHMARK.md');
-  const archiveManifest = { ...manifest, finishedAt: new Date().toISOString(), files };
+  for (const name of await readdir(join(root, 'reproduction'))) await retain(`reproduction/${name}`);
+  await retain('summary.json');
+  const results = {};
+  for (const variant of ['postgres', 'redis']) results[variant] = await json(join(root, `pair-01/${variant}/result.json`));
+  const { renderConsole, renderLatencyChart } = await import('../tools/chart.mjs');
+  const samples = await Promise.all(['postgres', 'redis'].map(variant => json(join(root, `pair-01/${variant}/measure/samples.json`))));
+  await writeFile(join(root, 'chart-callback-latency.svg'), renderLatencyChart(...samples));
+  await retain('chart-callback-latency.svg');
+  for (const variant of ['postgres', 'redis']) {
+    await writeFile(join(root, `${variant}-console.svg`), renderConsole(await readFile(join(root, `pair-01/${variant}/measure/k6.txt`), 'utf8'), labels[variant]));
+    await retain(`${variant}-console.svg`);
+  }
+  const archiveManifest = { ...manifest, results, finishedAt: new Date().toISOString(), files };
   await save(join(destination, 'manifest.json'), archiveManifest);
   const globalFile = join(suite, 'evidence/manifest.json');
   const global = await json(globalFile);
-  const archivePrefix = `callback-campaigns/${manifest.runId}`;
-  for (const file of [...files, { path: 'manifest.json', bytes: (await stat(join(destination, 'manifest.json'))).size, sha256: sha256(await readFile(join(destination, 'manifest.json'))) }]) global.files.push({ ...file, path: `${archivePrefix}/${file.path}` });
-  global.callbackCampaigns ??= [];
-  global.callbackCampaigns.push({ directory: archivePrefix, pairs: manifest.settings.pairs, screenshots: manifest.settings.screenshots });
+  global.schemaVersion = 2;
+  global.callback = { directory };
+  const additions = [...files, { path: 'manifest.json', bytes: (await stat(join(destination, 'manifest.json'))).size, sha256: sha256(await readFile(join(destination, 'manifest.json'))) }];
+  global.files = global.files.filter(file => !file.path.startsWith(directory + '/'));
+  global.files.push(...additions.map(file => ({ ...file, path: `${directory}/${file.path}` })));
   await save(globalFile, global);
-  console.log(`Published verified campaign and benchmark report: ${destination}`);
+  await writeFile(join(suite, 'BENCHMARK.md'), renderReadme(summary, `evidence/${directory}`, archiveManifest));
+  console.log(`Published verified benchmark: ${destination}`);
 }
 
 async function main() {
-  const { values } = parseArgs({ options: { pairs: { type: 'string' }, smoke: { type: 'boolean' }, screenshots: { type: 'boolean' }, unthrottled: { type: 'boolean' }, resume: { type: 'string' }, help: { type: 'boolean' } } });
-  if (values.help) { console.log('node performance-testing/callback/run.mjs [--pairs 10] [--screenshots] [--unthrottled] [--smoke] [--resume RUN_ID]'); return; }
-  const pairs = values.smoke ? 1 : Number(values.pairs ?? 10);
-  assert.ok(Number.isSafeInteger(pairs) && pairs >= 1 && pairs <= 20);
-  const screenshots = values.screenshots ?? process.platform === 'win32';
-  assert.ok(!screenshots || process.platform === 'win32', 'Live console capture requires Windows');
+  const { values } = parseArgs({ options: { smoke: { type: 'boolean' }, reverse: { type: 'boolean' }, 'local-tools': { type: 'boolean' }, resume: { type: 'string' }, help: { type: 'boolean' } } });
+  if (values.help) { console.log('node performance-testing/callback/run.mjs [--smoke] [--reverse] [--local-tools] [--resume RUN_ID]'); return; }
   const runId = values.resume ?? `${values.smoke ? 'smoke-' : ''}${new Date().toISOString().replace(/[-:.]/g, '').toLowerCase()}-${randomBytes(3).toString('hex')}`;
   assert.match(runId, /^[a-z0-9-]+$/);
   const root = join(here, 'results', runId);
-  const manifest = values.resume ? await json(join(root, 'manifest.json')) : await initialize(root, { pairs, screenshots, smoke: values.smoke ?? false, unthrottled: values.unthrottled ?? false });
-  console.log(`Campaign: ${root}`);
-  console.log(`Plan: ${manifest.plan.map(pair => `${pair.number}:${pair.order.join('→')}`).join(' | ')}`);
-  const completed = [];
-  for (const pair of manifest.plan) {
-    if (interrupted) throw new Error('Campaign interrupted');
-    const results = { number: pair.number, order: pair.order };
-    for (const variant of pair.order) results[variant] = await runVariant(root, manifest, pair, variant);
-    completed.push(results);
-    await save(join(root, 'completed-pairs.json'), completed);
-    console.log(`PAIR ${pair.number} COMPLETE: ${completed.length}/${manifest.settings.pairs}`);
-  }
-  const summary = summarizePairs(completed, manifest.settings.pairs);
+  const manifest = values.resume ? await json(join(root, 'manifest.json')) : await initialize(root, { smoke: values.smoke ?? false, reverse: values.reverse ?? false, localTools: values['local-tools'] ?? false });
+  assert.equal(manifest.schemaVersion, 2, 'Resume requires a run using the current measurement method');
+  console.log(`Benchmark: ${root}`);
+  console.log(`Order: ${manifest.plan[0].order.join(' → ')}; ${manifest.conditions.measuredSubmissions * 20} callbacks per implementation`);
+  const pair = manifest.plan[0];
+  const results = {};
+  for (const variant of pair.order) results[variant] = await runVariant(root, manifest, pair, variant);
+  const summary = summarizeRuns(results.postgres, results.redis, pair.order);
   await save(join(root, 'summary.json'), summary);
-  await save(join(root, 'progress.json'), { completed: true, pairs: completed.length, finishedAt: new Date().toISOString() });
-  if (!manifest.settings.smoke && manifest.settings.pairs === 10) await publish(root, manifest, summary);
-  else console.log('Setup check complete; results are not published as CV evidence.');
+  if (!manifest.settings.smoke) await publish(root, manifest, summary);
+  await save(join(root, 'progress.json'), { completed: true, finishedAt: new Date().toISOString() });
   console.log(JSON.stringify(summary, null, 2));
 }
 

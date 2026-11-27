@@ -38,7 +38,6 @@ backend/!**/src/test/**/build/
 # Performance benchmarks: keep curated evidence, ignore local runs and dependencies
 /performance-testing/node_modules/
 /performance-testing/callback/results/
-/performance-testing/e2e/results/
 /performance-testing/.cache/
 
 # Frontend (Vite / React / Node) ignores
