@@ -1,0 +1,89 @@
+CALLBACK_BATCH {"phase":"measure","submission":1,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":2,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":3,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":4,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":5,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":6,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":7,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":8,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":9,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":10,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":11,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":12,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":13,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":14,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":15,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":16,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":17,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":18,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":19,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":20,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":21,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":22,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":23,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":24,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":25,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":26,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":27,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":28,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":29,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":30,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":31,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":32,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":33,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":34,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":35,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":36,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":37,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":38,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":39,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":40,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":41,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":42,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":43,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":44,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":45,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":46,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":47,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":48,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":49,"expected":50,"passed":20,"callbacks":20}
+CALLBACK_BATCH {"phase":"measure","submission":50,"expected":50,"passed":20,"callbacks":20}
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    http_req_failed
+    ✓ 'rate==0' rate=0.00%
+
+    http_reqs
+    ✓ 'count==1000' count=1000
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 1000    142.129788/s
+    checks_succeeded...: 100.00% 1000 out of 1000
+    checks_failed......: 0.00%   0 out of 1000
+
+
+    HTTP
+    http_req_duration..............: avg=78.08ms  min=10.07ms med=72.68ms  max=285.17ms p(90)=133.32ms p(95)=163.44ms
+      { expected_response:true }...: avg=78.08ms  min=10.07ms med=72.68ms  max=285.17ms p(90)=133.32ms p(95)=163.44ms
+    http_req_failed................: 0.00%  0 out of 1000
+    http_reqs......................: 1000   142.129788/s
+
+    EXECUTION
+    iteration_duration.............: avg=140.67ms min=96.12ms med=123.38ms max=290.64ms p(90)=198.27ms p(95)=237.15ms
+    iterations.....................: 50     7.106489/s
+    vus............................: 1      min=1         max=1
+    vus_max........................: 1      min=1         max=1
+
+    NETWORK
+    data_received..................: 520 kB 74 kB/s
+    data_sent......................: 327 kB 47 kB/s
+
+
+

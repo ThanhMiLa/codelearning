@@ -1,0 +1,114 @@
+{
+  "pairs": [
+    {
+      "number": 1,
+      "order": [
+        "redis",
+        "postgres"
+      ],
+      "postgresP95Ms": 163.44751664999998,
+      "redisP95Ms": 83.28305919999998,
+      "reductionPercent": 49.04599292362513
+    },
+    {
+      "number": 2,
+      "order": [
+        "postgres",
+        "redis"
+      ],
+      "postgresP95Ms": 152.51697094999986,
+      "redisP95Ms": 82.64352409999996,
+      "reductionPercent": 45.81355531438317
+    },
+    {
+      "number": 3,
+      "order": [
+        "postgres",
+        "redis"
+      ],
+      "postgresP95Ms": 147.3921363999999,
+      "redisP95Ms": 86.11549039999996,
+      "reductionPercent": 41.57389091213417
+    },
+    {
+      "number": 4,
+      "order": [
+        "redis",
+        "postgres"
+      ],
+      "postgresP95Ms": 149.43456304999998,
+      "redisP95Ms": 84.23436284999997,
+      "reductionPercent": 43.63127168791894
+    },
+    {
+      "number": 5,
+      "order": [
+        "redis",
+        "postgres"
+      ],
+      "postgresP95Ms": 154.4598548,
+      "redisP95Ms": 89.89070754999997,
+      "reductionPercent": 41.803190436509475
+    },
+    {
+      "number": 6,
+      "order": [
+        "postgres",
+        "redis"
+      ],
+      "postgresP95Ms": 142.06651184999998,
+      "redisP95Ms": 104.03068499999998,
+      "reductionPercent": 26.773253143682368
+    },
+    {
+      "number": 7,
+      "order": [
+        "postgres",
+        "redis"
+      ],
+      "postgresP95Ms": 141.5704706,
+      "redisP95Ms": 88.7028278,
+      "reductionPercent": 37.34369362193814
+    },
+    {
+      "number": 8,
+      "order": [
+        "redis",
+        "postgres"
+      ],
+      "postgresP95Ms": 150.850869,
+      "redisP95Ms": 90.0531223,
+      "reductionPercent": 40.30321277101824
+    },
+    {
+      "number": 9,
+      "order": [
+        "postgres",
+        "redis"
+      ],
+      "postgresP95Ms": 151.83016169999996,
+      "redisP95Ms": 90.93738254999997,
+      "reductionPercent": 40.105851477862196
+    },
+    {
+      "number": 10,
+      "order": [
+        "redis",
+        "postgres"
+      ],
+      "postgresP95Ms": 190.24372714999998,
+      "redisP95Ms": 83.82331464999999,
+      "reductionPercent": 55.938986317321
+    }
+  ],
+  "pairCount": 10,
+  "medianPairedP95ReductionPercent": 41.68854067432182,
+  "q1ReductionPercent": 40.155191801151204,
+  "q3ReductionPercent": 45.267984407767116,
+  "minimumReductionPercent": 26.773253143682368,
+  "maximumReductionPercent": 55.938986317321,
+  "redisFasterPairs": 10,
+  "postgresFirstPairs": 5,
+  "redisFirstPairs": 5,
+  "totalMeasuredCallbacksPerImplementation": 10000
+}

@@ -1,0 +1,120 @@
+E2E_RESULT {"phase":"measure","iteration":0,"submissionId":4,"verdict":"ACCEPTED","timeToVerdictMs":2687,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":1,"submissionId":5,"verdict":"ACCEPTED","timeToVerdictMs":2259,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":2,"submissionId":6,"verdict":"ACCEPTED","timeToVerdictMs":2320,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":3,"submissionId":7,"verdict":"ACCEPTED","timeToVerdictMs":2340,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":4,"submissionId":8,"verdict":"ACCEPTED","timeToVerdictMs":2656,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":5,"submissionId":9,"verdict":"ACCEPTED","timeToVerdictMs":2419,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":6,"submissionId":10,"verdict":"ACCEPTED","timeToVerdictMs":2091,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":7,"submissionId":11,"verdict":"ACCEPTED","timeToVerdictMs":2842,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":8,"submissionId":12,"verdict":"ACCEPTED","timeToVerdictMs":2505,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":9,"submissionId":13,"verdict":"ACCEPTED","timeToVerdictMs":2522,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":10,"submissionId":14,"verdict":"ACCEPTED","timeToVerdictMs":2716,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":11,"submissionId":15,"verdict":"ACCEPTED","timeToVerdictMs":3128,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":12,"submissionId":16,"verdict":"ACCEPTED","timeToVerdictMs":2632,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":13,"submissionId":17,"verdict":"ACCEPTED","timeToVerdictMs":2972,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":14,"submissionId":18,"verdict":"ACCEPTED","timeToVerdictMs":2685,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":15,"submissionId":19,"verdict":"ACCEPTED","timeToVerdictMs":3067,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":16,"submissionId":20,"verdict":"ACCEPTED","timeToVerdictMs":2477,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":17,"submissionId":21,"verdict":"ACCEPTED","timeToVerdictMs":2483,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":18,"submissionId":22,"verdict":"ACCEPTED","timeToVerdictMs":2636,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":19,"submissionId":23,"verdict":"ACCEPTED","timeToVerdictMs":2337,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":20,"submissionId":24,"verdict":"ACCEPTED","timeToVerdictMs":2303,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":21,"submissionId":25,"verdict":"ACCEPTED","timeToVerdictMs":2364,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":22,"submissionId":26,"verdict":"ACCEPTED","timeToVerdictMs":2403,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":23,"submissionId":27,"verdict":"ACCEPTED","timeToVerdictMs":2473,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":24,"submissionId":28,"verdict":"ACCEPTED","timeToVerdictMs":2447,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":25,"submissionId":29,"verdict":"ACCEPTED","timeToVerdictMs":2721,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":26,"submissionId":30,"verdict":"ACCEPTED","timeToVerdictMs":2675,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":27,"submissionId":31,"verdict":"ACCEPTED","timeToVerdictMs":2909,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":28,"submissionId":32,"verdict":"ACCEPTED","timeToVerdictMs":3555,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":29,"submissionId":33,"verdict":"ACCEPTED","timeToVerdictMs":3615,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":30,"submissionId":34,"verdict":"ACCEPTED","timeToVerdictMs":3194,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":31,"submissionId":35,"verdict":"ACCEPTED","timeToVerdictMs":3074,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":32,"submissionId":36,"verdict":"ACCEPTED","timeToVerdictMs":4071,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":33,"submissionId":37,"verdict":"ACCEPTED","timeToVerdictMs":3222,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":34,"submissionId":38,"verdict":"ACCEPTED","timeToVerdictMs":3430,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":35,"submissionId":39,"verdict":"ACCEPTED","timeToVerdictMs":3434,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":36,"submissionId":40,"verdict":"ACCEPTED","timeToVerdictMs":3216,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":37,"submissionId":41,"verdict":"ACCEPTED","timeToVerdictMs":3749,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":38,"submissionId":42,"verdict":"ACCEPTED","timeToVerdictMs":2957,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":39,"submissionId":43,"verdict":"ACCEPTED","timeToVerdictMs":3914,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":40,"submissionId":44,"verdict":"ACCEPTED","timeToVerdictMs":3216,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":41,"submissionId":45,"verdict":"ACCEPTED","timeToVerdictMs":3361,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":42,"submissionId":46,"verdict":"ACCEPTED","timeToVerdictMs":2884,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":43,"submissionId":47,"verdict":"ACCEPTED","timeToVerdictMs":2927,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":44,"submissionId":48,"verdict":"ACCEPTED","timeToVerdictMs":3170,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":45,"submissionId":49,"verdict":"ACCEPTED","timeToVerdictMs":3072,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":46,"submissionId":50,"verdict":"ACCEPTED","timeToVerdictMs":3295,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":47,"submissionId":51,"verdict":"ACCEPTED","timeToVerdictMs":2690,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":48,"submissionId":52,"verdict":"ACCEPTED","timeToVerdictMs":3713,"success":true,"timeout":false,"error":null}
+E2E_RESULT {"phase":"measure","iteration":49,"submissionId":53,"verdict":"ACCEPTED","timeToVerdictMs":2510,"success":true,"timeout":false,"error":null}
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    e2e_time_to_verdict
+    ✓ 'p(95)>0' p(95)=3.73s
+
+    http_req_failed
+    ✓ 'rate==0' rate=0.00%
+
+    submission_attempts
+    ✓ 'count==50' count=50
+
+    submission_completed
+    ✓ 'count==50' count=50
+
+    submission_failures
+    ✓ 'count==0' count=0
+
+    submission_success
+    ✓ 'rate==1' rate=100.00%
+
+    submission_timeouts
+    ✓ 'count==0' count=0
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 53      0.081522/s
+    checks_succeeded...: 100.00% 53 out of 53
+    checks_failed......: 0.00%   0 out of 53
+
+
+    CUSTOM
+    e2e_time_to_verdict............: min=2.09s  avg=2.88s    med=2.78s    p(90)=3.56s    p(95)=3.73s    max=4.07s    count=50 
+    submission_attempts............: 50      0.076908/s
+    submission_completed...........: 50      0.076908/s
+    submission_failures............: 0       0/s
+    submission_success.............: 100.00% 50 out of 50
+    submission_timeouts............: 0       0/s
+    submit_response_time...........: min=249ms  avg=402.78ms med=366.5ms  p(90)=581.29ms p(95)=657.29ms max=716ms    count=50 
+
+    HTTP
+    http_req_duration..............: min=3.99ms avg=231.99ms med=101.88ms p(90)=471.14ms p(95)=577.27ms max=715.13ms count=104
+      { expected_response:true }...: min=3.99ms avg=231.99ms med=101.88ms p(90)=471.14ms p(95)=577.27ms max=715.13ms count=104
+    http_req_failed................: 0.00%   0 out of 104
+    http_reqs......................: 104     0.159968/s
+
+    EXECUTION
+    iteration_duration.............: min=12.99s avg=13s      med=13s      p(90)=13s      p(95)=13s      max=13s      count=50 
+    iterations.....................: 50      0.076908/s
+    vus............................: 1       min=1        max=1
+    vus_max........................: 1       min=1        max=1
+
+    NETWORK
+    data_received..................: 649 kB  998 B/s
+    data_sent......................: 147 kB  226 B/s
+
+    WEBSOCKET
+    ws_connecting..................: min=4.03ms avg=6.1ms    med=5.85ms   p(90)=7.5ms    p(95)=7.77ms   max=12.62ms  count=50 
+    ws_msgs_received...............: 1150    1.768873/s
+    ws_msgs_sent...................: 203     0.312245/s
+    ws_session_duration............: min=2.1s   avg=2.91s    med=2.79s    p(90)=3.63s    p(95)=3.76s    max=4.08s    count=50 
+    ws_sessions....................: 50      0.076908/s
+
+
+

@@ -1,0 +1,54 @@
+{
+  "conditions": {
+    "smoke": false,
+    "submissions": 50,
+    "warmup": 3,
+    "testcases": 20,
+    "workers": 20,
+    "language": "cpp",
+    "timeoutMs": 60000,
+    "intervalMs": 13000,
+    "sourceHash": "3ee4e7144c764ab047addbc83a7834d688261afb7d002f87e540d3b57acf2cf1",
+    "backendSourceHash": "da0908cc7b53307713b9c3bcfc24815ff3b04e0ce0ae4fd353d57c1b731d345f",
+    "fixtureHash": "3fefabed744b0b7ff4ad005c0da1a832f29f6c7ffe5d5a1f3a17c39242403830",
+    "scriptHash": "62289aa608ef96a110dfedb3cb4d487d637e440c4b5c7927b78890a834b06d69",
+    "runnerHash": "dd9533ec651c6dabed97738b198a59cf58150f21a731df3dd888cd36740a8a9b",
+    "composeHash": "61eb5b7e060ecb57a92096dec39f498a43a2ae46e30b5b5aab7d2d1512d7636e",
+    "judgeImageId": "sha256:633138614f39c91fb9c8270c64d089da630e8f0eed0e82b5c8dae17e8e772837",
+    "k6ImageId": "sha256:9adaede02ae3f86a533ae61886f21a826d613380ae4407ce6c4bf8203e716fba"
+  },
+  "order": [
+    "OLD",
+    "NEW"
+  ],
+  "dockerInfo": {
+    "os": "linux",
+    "architecture": "x86_64",
+    "cpus": 12,
+    "memoryBytes": 12391276544,
+    "cgroup": "1",
+    "version": "25.0.3"
+  },
+  "images": {
+    "maven": "maven:3.9.6-eclipse-temurin-21-alpine",
+    "runtime": "eclipse-temurin:21-jre-alpine",
+    "postgres": "postgres:15-alpine",
+    "judgePostgres": "postgres:16.2",
+    "redis": "redis:7-alpine",
+    "judgeRedis": "redis:7.2.4",
+    "judge": "judge0/judge0:1.13.1",
+    "k6": "grafana/k6:2.0.0"
+  },
+  "imageIds": {
+    "maven": "sha256:b112e8e8ae6e4208e073641bc966e6c9f49fdd32f17000b499b1f35cb1ab75b9",
+    "runtime": "sha256:5649cf3d873b6600b777ddff8a1a89cffbfa19755e5334bfb61136e8ec7a59a9",
+    "postgres": "sha256:6dd85ce89ef213831bb1381f41e31c252e89b98676f33e2dcc1dcb273a2083a5",
+    "judgePostgres": "sha256:8e4fc9e184899a58735e7ee333f5e272d7d2298cf59302006b71f33e217be130",
+    "redis": "sha256:bb8953020f6597e47d5d699a9910a25d77a69608dbd58e0f722940598ed85fc0",
+    "judgeRedis": "sha256:9b38108e295d10dabee133dcb2e68c1fe88e9407f4e83f0930154b3ff8f717bc",
+    "judge": "sha256:633138614f39c91fb9c8270c64d089da630e8f0eed0e82b5c8dae17e8e772837",
+    "k6": "sha256:9adaede02ae3f86a533ae61886f21a826d613380ae4407ce6c4bf8203e716fba"
+  },
+  "gitRevision": "d8c52c70f8dbd207ab4fd3dc4edb0ab6f1c5d0a9",
+  "oldPatchHash": "59d2f079c0798c92385e43539f728b4738445ebce413a000ed2f4841de4e8dd1"
+}

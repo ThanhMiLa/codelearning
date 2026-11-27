@@ -1,0 +1,502 @@
+[
+  {
+    "phase": "measure",
+    "iteration": 0,
+    "submissionId": 4,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 3065,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 1,
+    "submissionId": 5,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2345,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 2,
+    "submissionId": 6,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2655,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 3,
+    "submissionId": 7,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2143,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 4,
+    "submissionId": 8,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2226,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 5,
+    "submissionId": 9,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2276,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 6,
+    "submissionId": 10,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2325,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 7,
+    "submissionId": 11,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2360,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 8,
+    "submissionId": 12,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2434,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 9,
+    "submissionId": 13,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2206,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 10,
+    "submissionId": 14,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2881,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 11,
+    "submissionId": 15,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 3078,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 12,
+    "submissionId": 16,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 3039,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 13,
+    "submissionId": 17,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 3504,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 14,
+    "submissionId": 18,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2800,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 15,
+    "submissionId": 19,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2523,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 16,
+    "submissionId": 20,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2430,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 17,
+    "submissionId": 21,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2385,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 18,
+    "submissionId": 22,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2880,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 19,
+    "submissionId": 23,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2219,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 20,
+    "submissionId": 24,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2914,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 21,
+    "submissionId": 25,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2456,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 22,
+    "submissionId": 26,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2300,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 23,
+    "submissionId": 27,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2318,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 24,
+    "submissionId": 28,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2873,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 25,
+    "submissionId": 29,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 3162,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 26,
+    "submissionId": 30,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 4672,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 27,
+    "submissionId": 31,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 3246,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 28,
+    "submissionId": 32,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2747,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 29,
+    "submissionId": 33,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2541,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 30,
+    "submissionId": 34,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 3048,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 31,
+    "submissionId": 35,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 3165,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 32,
+    "submissionId": 36,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2540,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 33,
+    "submissionId": 37,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2611,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 34,
+    "submissionId": 38,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2388,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 35,
+    "submissionId": 39,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2422,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 36,
+    "submissionId": 40,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2285,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 37,
+    "submissionId": 41,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2323,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 38,
+    "submissionId": 42,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2217,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 39,
+    "submissionId": 43,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2312,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 40,
+    "submissionId": 44,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2491,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 41,
+    "submissionId": 45,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2561,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 42,
+    "submissionId": 46,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2417,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 43,
+    "submissionId": 47,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 3600,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 44,
+    "submissionId": 48,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2482,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 45,
+    "submissionId": 49,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2955,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 46,
+    "submissionId": 50,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2302,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 47,
+    "submissionId": 51,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2411,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 48,
+    "submissionId": 52,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2049,
+    "success": true,
+    "timeout": false,
+    "error": null
+  },
+  {
+    "phase": "measure",
+    "iteration": 49,
+    "submissionId": 53,
+    "verdict": "ACCEPTED",
+    "timeToVerdictMs": 2029,
+    "success": true,
+    "timeout": false,
+    "error": null
+  }
+]

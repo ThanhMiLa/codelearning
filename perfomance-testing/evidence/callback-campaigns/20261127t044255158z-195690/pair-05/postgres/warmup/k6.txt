@@ -1,0 +1,38 @@
+CALLBACK_BATCH {"phase":"warmup","submission":1,"expected":1,"passed":20,"callbacks":20}
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    http_req_failed
+    ✓ 'rate==0' rate=0.00%
+
+    http_reqs
+    ✓ 'count==20' count=20
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 20      29.88442/s
+    checks_succeeded...: 100.00% 20 out of 20
+    checks_failed......: 0.00%   0 out of 20
+
+
+    HTTP
+    http_req_duration..............: avg=489.05ms min=362.11ms med=486.31ms max=665.38ms p(90)=573.94ms p(95)=588.18ms
+      { expected_response:true }...: avg=489.05ms min=362.11ms med=486.31ms max=665.38ms p(90)=573.94ms p(95)=588.18ms
+    http_req_failed................: 0.00%  0 out of 20
+    http_reqs......................: 20     29.88442/s
+
+    EXECUTION
+    iteration_duration.............: avg=669.03ms min=669.03ms med=669.03ms max=669.03ms p(90)=669.03ms p(95)=669.03ms
+    iterations.....................: 1      1.494221/s
+
+    NETWORK
+    data_received..................: 10 kB  16 kB/s
+    data_sent......................: 6.5 kB 9.8 kB/s
+
+
+
